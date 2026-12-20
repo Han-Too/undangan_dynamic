@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\MediaStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class InvitationController extends Controller
@@ -88,6 +89,42 @@ class InvitationController extends Controller
         $invitation->delete();
 
         return response()->noContent();
+    }
+
+    /**
+     * Salin undangan (khusus admin): desain, teks, foto & musik ikut; tamu & RSVP tidak.
+     * Slug baru = slug asal + "-copy" (atau -copy-2, ...). Salinan disimpan sebagai draft.
+     */
+    public function duplicate(Invitation $source)
+    {
+        $copy = new Invitation([
+            'title' => Str::limit($source->title, 240, '').' (Salinan)',
+            'slug' => Invitation::uniqueSlug($source->slug.'-copy'),
+            'is_published' => false,
+        ]);
+        $copy->user_id = $source->user_id;
+        $copy->save(); // butuh id dulu untuk folder media
+
+        // File media disalin ke folder undangan baru, supaya salinan tetap utuh walau undangan asal dihapus.
+        $srcDir = preg_quote($source->mediaDir(), '#');
+        $config = preg_replace_callback(
+            '#(?:https?://[^"\s]+?/|/storage/)'.$srcDir.'/[^"\s?\#]+#',
+            function ($m) use ($copy) {
+                $stored = str_starts_with($m[0], '/storage/') ? substr($m[0], strlen('/storage/')) : $m[0];
+                $new = MediaStorage::copy($stored, $copy->mediaDir().'/photos');
+
+                return $new ? Invitation::publicUrl($new) : $m[0];
+            },
+            json_encode($source->config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        );
+        $copy->config = json_decode($config, false);
+
+        if ($source->audio_path) {
+            $copy->audio_path = MediaStorage::copy($source->audio_path, $copy->mediaDir().'/audio') ?? $source->audio_path;
+        }
+        $copy->save();
+
+        return response()->json($copy->load('user:id,name,email'), 201);
     }
 
     /** Unggah foto (sudah dikompres di browser). URL yang dikembalikan disimpan di `config.photos`. */

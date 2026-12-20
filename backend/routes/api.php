@@ -37,5 +37,6 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     // Khusus admin
     Route::middleware('admin')->group(function () {
         Route::apiResource('users', UserController::class)->except('show');
+        Route::post('invitations/{source}/duplicate', [InvitationController::class, 'duplicate']);
     });
 });

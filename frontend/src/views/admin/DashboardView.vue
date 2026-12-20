@@ -4,6 +4,7 @@ import { RouterLink, useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
 import {
   CopyIcon,
+  CopyPlusIcon,
   EllipsisVerticalIcon,
   ExternalLinkIcon,
   MailIcon,
@@ -108,6 +109,21 @@ async function confirmDelete() {
   }
 }
 
+const duplicating = ref(null);
+async function duplicate(item) {
+  if (duplicating.value) return;
+  duplicating.value = item.id;
+  try {
+    const copy = await api.post(`/invitations/${item.id}/duplicate`);
+    toast.success('Undangan disalin', { description: `Tersimpan sebagai draft di /${copy.slug}` });
+    await load();
+  } catch (e) {
+    toast.error(e.message);
+  } finally {
+    duplicating.value = null;
+  }
+}
+
 async function copyLink(item) {
   const ok = await copyText(invitationUrl(item.slug));
   ok ? toast.success('Link umum disalin') : toast.error('Gagal menyalin link');
@@ -196,6 +212,9 @@ async function copyLink(item) {
                       <a :href="`/${item.slug}`" target="_blank" rel="noopener"><ExternalLinkIcon /> Lihat undangan</a>
                     </DropdownMenuItem>
                     <DropdownMenuItem @select="openEdit(item)"><SettingsIcon /> Pengaturan</DropdownMenuItem>
+                    <DropdownMenuItem v-if="isAdmin" :disabled="duplicating === item.id" @select="duplicate(item)">
+                      <CopyPlusIcon /> {{ duplicating === item.id ? 'Menyalin…' : 'Salin undangan' }}
+                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem variant="destructive" @select="deleting = item"><Trash2Icon /> Hapus</DropdownMenuItem>
                   </DropdownMenuContent>

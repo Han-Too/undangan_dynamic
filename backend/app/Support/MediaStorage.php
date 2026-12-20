@@ -58,6 +58,34 @@ class MediaStorage
         return $response->json('url');
     }
 
+    /**
+     * Salin file yang sudah tersimpan ke folder `$dir` (dipakai saat menyalin undangan).
+     * Mengembalikan nilai baru untuk DB, atau null bila gagal.
+     */
+    public static function copy(string $stored, string $dir): ?string
+    {
+        $basename = basename(parse_url($stored, PHP_URL_PATH) ?: $stored);
+        $target = trim($dir, '/').'/'.Str::random(40).(pathinfo($basename, PATHINFO_EXTENSION) ? '.'.pathinfo($basename, PATHINFO_EXTENSION) : '');
+
+        if (! self::isUrl($stored)) {
+            return Storage::disk('public')->copy($stored, $target) ? $target : null;
+        }
+        if (! self::usesBlob()) {
+            return null;
+        }
+
+        $response = self::request()
+            ->withHeaders(['x-vercel-blob-access' => 'public', 'x-add-random-suffix' => '0', 'x-cache-control-max-age' => '31536000'])
+            ->put(self::API_URL.'/?'.http_build_query(['pathname' => $target, 'fromUrl' => $stored]));
+        if ($response->failed() || ! $response->json('url')) {
+            report(new RuntimeException('Gagal menyalin di Vercel Blob: '.$response->body()));
+
+            return null;
+        }
+
+        return $response->json('url');
+    }
+
     /** URL yang dipakai frontend. Path lokal -> /storage/... (diteruskan proxy dev), URL Blob -> apa adanya. */
     public static function url(?string $stored): ?string
     {
