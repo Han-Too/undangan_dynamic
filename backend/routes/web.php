@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ShareMeta;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,6 +21,13 @@ Route::get('/{any?}', function (?string $any = null) {
 
         // Di laptop: tetap tampilkan pesan lama
         return response('Frontend belum di-build. Jalankan `npm run build` di folder frontend, atau buka http://localhost:5173 saat development.', 404);
+    }
+
+    // Halaman undangan: isi preview link (WA, dll.) dengan teks atas & nama di cover.
+    if ($meta = ShareMeta::forPath($any)) {
+        return response(ShareMeta::inject(file_get_contents($index), $meta))
+            ->header('Content-Type', 'text/html; charset=UTF-8')
+            ->header('Cache-Control', 'no-cache');
     }
 
     return response()->file($index, ['Cache-Control' => 'no-cache']);
