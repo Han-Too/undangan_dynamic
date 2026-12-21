@@ -36,7 +36,7 @@ onBeforeUnmount(closePhotoViewer);
 const root = ref(null);
 const scroller = ref(null);
 const content = ref(null);
-const sections = computed(() => sectionsForTheme(theme.value).filter((s) => state.sections[s.id] !== false));
+const sections = computed(() => sectionsForTheme(theme.value, state.sectionOrder).filter((s) => state.sections[s.id] !== false));
 
 usePointerTrail(root, () => motion.value.trail);
 

@@ -168,7 +168,7 @@ function togglePreviewMode(mode) {
 </template>
 
 <style scoped>
-.builder { display: grid; grid-template-rows: var(--header-h) minmax(0, 1fr); height: 100dvh; }
+.builder { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--header-h) minmax(0, 1fr); height: 100dvh; }
 .body { display: grid; grid-template-columns: 420px minmax(0, 1fr); min-height: 0; }
 
 .sheet { min-height: 0; border-right: 1px solid var(--ui-border); background: var(--ui-bg); }

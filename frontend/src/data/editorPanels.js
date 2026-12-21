@@ -10,6 +10,7 @@ import MusicEditor from '../components/builder/MusicEditor.vue';
 import PhotoEditor from '../components/builder/PhotoEditor.vue';
 import PhotoFrameEditor from '../components/builder/PhotoFrameEditor.vue';
 import RsvpEditor from '../components/builder/RsvpEditor.vue';
+import SectionEditor from '../components/builder/SectionEditor.vue';
 import ThemeSelector from '../components/builder/ThemeSelector.vue';
 import TypographyEditor from '../components/builder/TypographyEditor.vue';
 
@@ -35,6 +36,7 @@ export const editorGroups = [
     label: 'Content',
     items: [
       { id: 'general', label: 'Umum', icon: 'file', component: ContentEditor },
+      { id: 'sections', label: 'Susunan', icon: 'sliders', component: SectionEditor },
       { id: 'event', label: 'Acara', icon: 'calendar', component: EventEditor, section: 'event' },
       { id: 'gallery', label: 'Galeri', icon: 'grid', component: GalleryEditor, section: 'gallery' },
       { id: 'rsvp', label: 'RSVP', icon: 'mail', component: RsvpEditor, section: 'rsvp' },

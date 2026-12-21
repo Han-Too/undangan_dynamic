@@ -127,4 +127,5 @@ export function getThemeTrackId(theme) {
   );
 }
 
-export const getThemeTrack = (theme) => musicTracks[getThemeTrackId(theme)];
+/** Lagu yang dipakai: pilihan user, atau bawaan tema bila kosong / sudah tidak ada. */
+export const resolveTrackId = (track, theme) => (musicTracks[track] ? track : getThemeTrackId(theme));

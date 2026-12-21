@@ -91,7 +91,8 @@ const select = (id) => {
 .navitem:hover { background: var(--ui-sunken); color: var(--ui-ink); }
 .navitem.is-active { color: #fff; background: var(--ui-ink); }
 
-.editor__body { min-height: 0; overflow-y: auto; padding: 20px 18px 32px; overscroll-behavior: contain; }
+/* relative: input .sr-only (absolute) harus ikut bergulir di sini; kalau tidak, memfokusnya menggulir seluruh halaman */
+.editor__body { position: relative; min-height: 0; overflow-y: auto; padding: 20px 18px 32px; overscroll-behavior: contain; }
 
 .panel-enter-active, .panel-leave-active { transition: opacity 0.14s ease, transform 0.14s ease; }
 .panel-enter-from { opacity: 0; transform: translateY(6px); }

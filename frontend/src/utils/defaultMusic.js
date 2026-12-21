@@ -2,7 +2,7 @@ import { musicTracks } from '../data/musicTracks';
 
 /**
  * Mensintesis lagu bawaan (data/musicTracks.js) menjadi WAV langsung di browser, sehingga project
- * tidak butuh file audio. Tiap lagu dibuat sekali lalu di-cache sebagai object URL.
+ * tidak butuh file audio. Lagu dibuat saat dibutuhkan lalu di-cache sebagai object URL.
  * Buffer bersifat melingkar (tail membungkus ke awal) agar loop terdengar mulus.
  */
 const SAMPLE_RATE = 22050;
@@ -198,8 +198,17 @@ export function toWav(samples) {
   return new Blob([pcm], { type: 'audio/wav' });
 }
 
+/** Satu lagu ±1-2 MB, jadi hanya beberapa yang terakhir dipakai yang disimpan. */
+const MAX_CACHED = 6;
 const urls = new Map();
 export function getTrackUrl(id) {
-  if (!urls.has(id)) urls.set(id, URL.createObjectURL(toWav(renderTrack(musicTracks[id]))));
-  return urls.get(id);
+  const url = urls.get(id) ?? URL.createObjectURL(toWav(renderTrack(musicTracks[id])));
+  urls.delete(id);
+  urls.set(id, url);
+  if (urls.size > MAX_CACHED) {
+    const [oldest, oldUrl] = urls.entries().next().value;
+    URL.revokeObjectURL(oldUrl);
+    urls.delete(oldest);
+  }
+  return url;
 }

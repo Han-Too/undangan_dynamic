@@ -1,3 +1,6 @@
+import { BEAT, CHROMATIC, DEGUNG, HIJAZ, MAJOR, MINOR, PENTA, POP, REBANA, SELISIR, SLENDRO, WARM, arp, bass, chords, offbeat, oompah } from './musicTheory';
+import { moreTracks } from './musicTracksMore';
+
 /**
  * Lagu bawaan, ditulis sebagai data dan disintesis di browser (utils/defaultMusic.js).
  * Isinya melodi tradisional / domain publik atau gubahan asli, jadi tidak memakai rekaman berhak cipta.
@@ -7,24 +10,6 @@
  *         voice yang lebih pendek diulang sampai lagunya habis (panjangnya harus habis membagi).
  * Not   : "derajat:ketukan" (0 = nada dasar, boleh negatif), "-" diam, "0+2+4" akor.
  */
-const MAJOR = [0, 2, 4, 5, 7, 9, 11];
-const MINOR = [0, 2, 3, 5, 7, 8, 10];
-const HIJAZ = [0, 1, 4, 5, 7, 8, 10];
-const PENTA = [0, 2, 4, 7, 9];
-const CHROMATIC = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-// Laras gamelan (pendekatan, dalam semitone)
-const SLENDRO = [0, 2.4, 4.8, 7.2, 9.6];
-const DEGUNG = [0, 4, 5, 7, 11];
-const SELISIR = [0, 1.4, 2.8, 6.9, 8.1];
-
-const arp = (roots, pattern, beat) => roots.flatMap((r) => pattern.map((p) => `${r + p}:${beat}`)).join(' ');
-const chords = (roots, beat) => roots.map((r) => `${r}+${r + 2}+${r + 4}:${beat}`).join(' ');
-const bass = (roots, beat) => roots.map((r) => `${r}:${beat}`).join(' ');
-/** Iringan "um-pa(-pa)": bas lalu akor. */
-const oompah = (roots, pas = 1) => roots.map((r) => `${r - 7}:1${` ${r}+${r + 2}+${r + 4}:1`.repeat(pas)}`).join(' ');
-/** Kocokan: akor di ketukan lemah, `times` kali per akor. */
-const offbeat = (roots, times) => roots.map((r) => `-:.5 ${r}+${r + 2}+${r + 4}:.5 `.repeat(times).trim()).join(' ');
-
 // ── Melodi domain publik / tradisional ──────────────────────────
 const HAPPY_BIRTHDAY =
   '-3:.75 -3:.25 -2 -3 0 -1:2 -3:.75 -3:.25 -2 -3 1 0:2 -3:.75 -3:.25 4 2 0 -1 -2 3:.75 3:.25 2 0 1 0:2';
@@ -63,19 +48,6 @@ const ARIRANG =
   '0:1.5 1:.5 0:.5 1:.5 2:.5 1:.5 0:.5 -1:.5 -2:.5 -1:.5 0:1.5 1:.5 0 0:3 ' +
   '3:2 3 3 2 1 2 1:.5 2:.5 0:.5 -1:.5 -2:1.5 -1:.5 -2:.5 -1:.5 ' +
   '0:1.5 1:.5 0:.5 1:.5 2:.5 1:.5 0:.5 -1:.5 -2:.5 -1:.5 0:1.5 1:.5 0 0:3';
-
-// ── Progresi & pola irama ───────────────────────────────────────
-const POP = [0, 4, 5, 3, 0, 4, 3, 0];
-const WARM = [0, 3, 0, 4, 5, 3, 4, 0];
-const BEAT = [
-  ['kick', 0.5, 0, 'x:1 -:1 x:.5 x:.5 -:1'],
-  ['snare', 0.22, 0, '-:1 x:1'],
-  ['hat', 0.1, 0, 'x:.5'],
-];
-const REBANA = [
-  ['rebana', 0.45, 0, 'x:1 -:.5 x:.5 x:1 -:1'],
-  ['tak', 0.2, 0, '-:.5 x:.5 -:.5 x:.25 x:.25'],
-];
 
 export const musicTracks = {
   // ── Adat Nusantara ──
@@ -556,3 +528,18 @@ export const musicTracks = {
     ],
   },
 };
+
+Object.assign(musicTracks, moreTracks);
+
+/** Kelompok pada pemilih lagu (urutan = urutan tampil). Tiap lagu ada di tepat satu kelompok. */
+export const trackGroups = [
+  { id: 'romantis', name: 'Pernikahan & Romantis', tracks: 'romantis klasik mars waltz taman akustik ceria jazz cintaPertama selamanya altarPutih bulanMadu dansaBerdua suratCinta kitaSelalu hujanSore sinarRembulan janjiSenja gaunSutra bintangJatuh pedangPora' },
+  { id: 'nusantara', name: 'Nusantara', tracks: 'jawa jawaRiang pangrawit sunda jaipong bali baliHening sasak minang batak melayu aceh gayo betawi keroncong dangdut banjar sape bugis toraja maluku sasando papua' },
+  { id: 'dunia', name: 'Asia & Dunia', tracks: 'tionghoa tionghoaTenang imlek shanghai jepang korea waisak india celtic hawaii paris' },
+  { id: 'islami', name: 'Islami', tracks: 'islami islamiTenang hadrah padangPasir subuh lebaran' },
+  { id: 'ultah', name: 'Ulang Tahun & Anak', tracks: 'ultahAnak ultahDigital ultahTropis ultahPesta ultahPiano ninaBobo bintangKecil balonUdara hoppla istanaPermen' },
+  { id: 'pesta', name: 'Pesta & Ceria', tracks: 'pesta retro tropis semangat akhirPekan piknikPagi lampuKota lantaiDansa pantaiReggae fiesta saints' },
+  { id: 'klasik', name: 'Klasik', tracks: 'gembira greensleeves scarborough furElise gymnopedie minuet jesu danauAngsa musimSemi serenade amazingGrace' },
+  { id: 'acara', name: 'Hari Raya & Acara', tracks: 'natal malamKudus joyToTheWorld weWishYou tahunBaru merdeka wisuda karpetMerah puncakGunung korporat masaDepan' },
+  { id: 'tenang', name: 'Tenang & Haru', tracks: 'lembut keluarga kenangan duka langitPagi kopiSusu terimaKasih sampaiJumpa' },
+].map((g) => ({ ...g, tracks: g.tracks.split(' ') }));

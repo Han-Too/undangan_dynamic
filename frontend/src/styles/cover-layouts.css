@@ -1,0 +1,161 @@
+/*
+ * Layout cover tambahan (data-layout). Daftarnya di data/coverBackgrounds.js; layout dasar
+ * (tengah, kartu, lengkung, ...) ada di invitation.css & invitation-fx.css.
+ */
+
+/* ── Posisi teks ──────────────────────────────────────────── */
+.inv-cover[data-layout='cornerLeft'] { place-items: start; padding: 78px 34px; text-align: left; }
+.inv-cover[data-layout='right'] { place-items: end; padding: 60px 34px 64px; text-align: right; }
+.inv-cover:is([data-layout='cornerLeft'], [data-layout='right']) .inv-cover__body { gap: 12px; }
+.inv-cover[data-layout='cornerLeft'] .inv-cover__body { align-items: flex-start; }
+.inv-cover[data-layout='right'] .inv-cover__body { align-items: flex-end; }
+.inv-cover:is([data-layout='cornerLeft'], [data-layout='right']) .inv-cover__names { font-size: calc(3.6rem * var(--h-scale)); line-height: 0.98; }
+.inv-cover:is([data-layout='cornerLeft'], [data-layout='right']) .divider { width: 150px; margin-inline: 0; }
+
+.inv-cover[data-layout='spread'] { place-items: stretch center; padding-block: 84px 74px; }
+.inv-cover[data-layout='spread'] .inv-cover__names { margin-top: auto; }
+.inv-cover[data-layout='spread'] .inv-cover__guest { margin-top: auto; }
+
+.inv-cover[data-layout='vertical'] { place-items: center start; padding: 60px 34px 60px 38px; text-align: left; }
+.inv-cover[data-layout='vertical'] .inv-cover__body { align-items: flex-start; gap: 12px; min-height: 340px; justify-content: center; padding-left: 50px; }
+.inv-cover[data-layout='vertical'] .inv-cover__body > .inv-eyebrow {
+  position: absolute;
+  inset: 0 auto 0 0;
+  margin: 0;
+  padding-left: 12px;
+  text-align: center;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  border-left: 1px solid color-mix(in srgb, var(--c-primary) 60%, transparent);
+}
+.inv-cover[data-layout='vertical'] .inv-cover__names { font-size: calc(3.1rem * var(--h-scale)); line-height: 1; }
+.inv-cover[data-layout='vertical'] .divider { width: 140px; margin-inline: 0; }
+
+/* ── Panel teks ───────────────────────────────────────────── */
+.inv-cover:is([data-layout='banner'], [data-layout='sheet'], [data-layout='ticket'], [data-layout='layered']) .inv-cover__names { font-size: calc(2.5rem * var(--h-scale)); }
+.inv-cover:is([data-layout='banner'], [data-layout='sheet']) { padding-inline: 0; }
+.inv-cover:is([data-layout='banner'], [data-layout='sheet']) .inv-cover__body { width: 100%; max-width: none; background: color-mix(in srgb, var(--c-surface) 90%, transparent); }
+.inv-cover[data-layout='banner'] .inv-cover__body {
+  gap: 12px;
+  padding: 30px 34px 28px;
+  border-block: 1px solid var(--c-primary);
+  outline: 1px solid color-mix(in srgb, var(--c-primary) 40%, transparent);
+  outline-offset: 6px;
+}
+.inv-cover[data-layout='sheet'] { place-items: end center; padding-bottom: 0; }
+.inv-cover[data-layout='sheet'] .inv-cover__body {
+  gap: 11px;
+  padding: 38px 34px 50px;
+  /* menutup celah di bawah saat panel ikut bergeser (efek kedalaman 3D) */
+  margin-bottom: -6px;
+  border-top: 1px solid color-mix(in srgb, var(--c-primary) 55%, transparent);
+  border-radius: 34px 34px 0 0;
+  box-shadow: 0 -24px 50px -30px color-mix(in srgb, var(--c-text) 60%, transparent);
+}
+
+.inv-cover[data-layout='ticket'] .inv-cover__body {
+  --notch: 150px; /* jarak sobekan dari bawah */
+  --cut: transparent 12.5px, #000 13px;
+  width: 290px;
+  gap: 12px;
+  padding: 34px 26px 26px;
+  background: var(--c-surface);
+  border-radius: 16px;
+  -webkit-mask: radial-gradient(circle at 0 calc(100% - var(--notch)), var(--cut)) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% calc(100% - var(--notch)), var(--cut)) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(circle at 0 calc(100% - var(--notch)), var(--cut)) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% calc(100% - var(--notch)), var(--cut)) 100% 0 / 51% 100% no-repeat;
+}
+.inv-cover[data-layout='ticket'] .inv-cover__body::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  bottom: var(--notch);
+  left: 20px;
+  border-top: 2px dashed color-mix(in srgb, var(--c-primary) 45%, transparent);
+}
+.inv-cover[data-layout='ticket'] .inv-cover__guest { display: grid; align-content: end; min-height: 48px; }
+
+.inv-cover[data-layout='medallion'] .inv-cover__body {
+  justify-content: center;
+  gap: 9px;
+  width: 316px;
+  min-height: 460px;
+  padding: 56px 40px;
+  background: color-mix(in srgb, var(--c-surface) 88%, transparent);
+  border: 1px solid var(--c-primary);
+  border-radius: 50%;
+  outline: 3px double color-mix(in srgb, var(--c-primary) 60%, transparent);
+  outline-offset: 6px;
+}
+.inv-cover[data-layout='medallion'] .inv-cover__names { font-size: calc(2.2rem * var(--h-scale)); }
+.inv-cover[data-layout='medallion'] .inv-cover__guest { margin-top: 2px; }
+
+.inv-cover[data-layout='layered'] .inv-cover__body {
+  width: 286px;
+  gap: 13px;
+  padding: 36px 24px 32px;
+  isolation: isolate;
+}
+.inv-cover[data-layout='layered'] .inv-cover__body::before,
+.inv-cover[data-layout='layered'] .inv-cover__body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: color-mix(in srgb, var(--c-primary) 28%, var(--c-surface));
+  border: 1px solid color-mix(in srgb, var(--c-primary) 45%, transparent);
+  rotate: -5deg;
+}
+.inv-cover[data-layout='layered'] .inv-cover__body::after {
+  z-index: -1;
+  background: var(--c-surface);
+  rotate: none;
+}
+
+/* ── Foto dalam bingkai (layout `hero`) ───────────────────── */
+.inv-cover:is([data-layout='curve'], [data-layout='photoBottom'], [data-layout='side'], [data-layout='photoCard'], [data-layout='ovalPhoto'], [data-layout='heartPhoto']) .inv-cover__body { gap: 8px; }
+.inv-cover:is([data-layout='curve'], [data-layout='photoBottom'], [data-layout='side'], [data-layout='photoCard'], [data-layout='ovalPhoto'], [data-layout='heartPhoto']) .inv-cover__names { font-size: calc(2.3rem * var(--h-scale)); }
+.inv-cover:is([data-layout='curve'], [data-layout='photoBottom'], [data-layout='side'], [data-layout='photoCard'], [data-layout='ovalPhoto'], [data-layout='heartPhoto']) .inv-cover__guest { margin-top: 4px; }
+.inv-cover:is([data-layout='curve'], [data-layout='photoBottom'], [data-layout='side'], [data-layout='photoCard'], [data-layout='ovalPhoto'], [data-layout='heartPhoto']) .inv-cover__hero { margin: 0; }
+
+.inv-cover[data-layout='curve'] { grid-template-rows: minmax(0, 46%) 1fr; place-items: stretch center; padding: 0; }
+.inv-cover[data-layout='curve'] .inv-cover__hero { width: 100%; border: 0; border-bottom: 3px solid var(--c-primary); border-radius: 0 0 50% 50% / 0 0 22% 22%; }
+.inv-cover[data-layout='curve'] .inv-cover__body { align-self: center; padding: 14px 30px 36px; }
+
+.inv-cover[data-layout='photoBottom'] { grid-template-rows: auto minmax(0, 1fr); place-items: stretch center; gap: 20px; padding: 62px 30px 0; }
+.inv-cover[data-layout='photoBottom'] .inv-cover__body { grid-row: 1; }
+.inv-cover[data-layout='photoBottom'] .inv-cover__hero { grid-row: 2; width: min(270px, 80%); }
+
+.inv-cover[data-layout='side'] { grid-template: 100% / 38% minmax(0, 1fr); place-items: stretch; padding: 0; text-align: left; }
+.inv-cover[data-layout='side'] .inv-cover__hero { width: 100%; border: 0; border-right: 3px solid var(--c-primary); border-radius: 0; }
+.inv-cover[data-layout='side'] .inv-cover__body { align-self: center; align-items: flex-start; padding: 40px 22px; }
+.inv-cover[data-layout='side'] .inv-cover__date { letter-spacing: 0.14em; }
+.inv-cover[data-layout='side'] .divider { width: 120px; margin-inline: 0; }
+.inv-cover[data-layout='side'] .inv-cover__btn { padding-inline: 14px; letter-spacing: 0.06em; white-space: nowrap; }
+
+.inv-cover[data-layout='photoCard'] { grid-template-rows: minmax(0, 210px) auto; align-content: center; padding-block: 40px; }
+.inv-cover[data-layout='photoCard'] :is(.inv-cover__hero, .inv-cover__body) { width: 288px; translate: none; }
+.inv-cover[data-layout='photoCard'] .inv-cover__hero { height: 100%; border: 10px solid var(--c-surface); border-bottom: 0; border-radius: 18px 18px 0 0; }
+.inv-cover[data-layout='photoCard'] .inv-cover__body {
+  padding: 20px 22px 26px;
+  background: var(--c-surface);
+  border-radius: 0 0 18px 18px;
+  box-shadow: 0 30px 50px -30px color-mix(in srgb, var(--c-text) 70%, transparent);
+}
+
+.inv-cover:is([data-layout='ovalPhoto'], [data-layout='heartPhoto']) { grid-template-rows: auto auto; align-content: center; gap: 24px; padding-block: 50px 40px; }
+.inv-cover[data-layout='ovalPhoto'] .inv-cover__hero {
+  width: 158px;
+  aspect-ratio: 3 / 4;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--c-primary), 0 0 0 8px var(--c-bg), 0 0 0 9px var(--c-primary);
+}
+.inv-cover[data-layout='heartPhoto'] .inv-cover__hero {
+  --heart: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 95C22 76 2 58 2 33 2 15 15 4 29 4c9 0 16 4 21 12C55 8 62 4 71 4c14 0 27 11 27 29 0 25-20 43-48 62z'/%3E%3C/svg%3E");
+  width: 210px;
+  aspect-ratio: 1.06;
+  border: 0;
+  border-radius: 0;
+  -webkit-mask: var(--heart) center / 100% 100% no-repeat;
+  mask: var(--heart) center / 100% 100% no-repeat;
+}

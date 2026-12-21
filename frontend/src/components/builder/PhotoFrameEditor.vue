@@ -40,6 +40,14 @@ const presets = [
   { name: 'Modern', shape: 'rounded', border: 'offset', decor: 'blob' },
   { name: 'Neon', shape: 'hexagon', border: 'neon', decor: 'stars' },
   { name: 'Islami', shape: 'dome', border: 'ring', decor: 'islamic' },
+  { name: 'Jawa', shape: 'gunungan', border: 'antique', decor: 'jasmine' },
+  { name: 'Bali', shape: 'arch', border: 'kawung', decor: 'frangipani' },
+  { name: 'Tionghoa', shape: 'fan', border: 'antique', decor: 'lanterns' },
+  { name: 'Jepang', shape: 'circle', border: 'pastel', decor: 'sakura' },
+  { name: 'Mewah', shape: 'plaque', border: 'roseGold', decor: 'roses' },
+  { name: 'Rustic', shape: 'square', border: 'wood', decor: 'goldLeaf' },
+  { name: 'Anak', shape: 'cloud', border: 'candy', decor: 'kids' },
+  { name: 'Wisuda', shape: 'shield', border: 'ring', decor: 'graduation' },
 ];
 const applyPreset = (p) => Object.assign(state.profileStyle, { shape: p.shape, border: p.border, decor: p.decor });
 </script>

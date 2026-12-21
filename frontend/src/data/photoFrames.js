@@ -9,7 +9,7 @@
  *  photoBorders  layers  maks. 3 lapis cincin dari luar ke dalam { pad px, bg CSS }
  *                shadow / glow / offset → efek tambahan
  *  photoDecors   items   [bentuk partikel (fx/shapes.js), x%, y%, ukuran px, rotasi]
- *                special → hiasan CSS khusus (orbit, blob, siku)
+ *                special → hiasan CSS khusus (orbit, blob, siku, sinar, lembaran)
  */
 
 const svgMask = (d) =>
@@ -79,11 +79,31 @@ export const photoShapes = [
   { id: 'blob', name: 'Organik', mask: svgMask('M53 2c21 1 39 13 44 33 6 22-4 44-22 56-17 10-40 11-56-1C4 79-2 58 3 39 8 17 31 1 53 2z'), ratio: 1, width: 70 },
   { id: 'stamp', name: 'Perangko', mask: svgMask(stamp()), ratio: 4 / 5 },
   { id: 'ticket', name: 'Tiket', mask: svgMask('M9 0H91A9 9 0 0 0 100 9V41A9 9 0 0 0 100 59V91A9 9 0 0 0 91 100H9A9 9 0 0 0 0 91V59A9 9 0 0 0 0 41V9A9 9 0 0 0 9 0Z'), ratio: 4 / 5 },
+  { id: 'landscape', name: 'Lanskap', radius: 'calc(var(--radius) * .8)', ratio: 4 / 3, width: 88 },
+  { id: 'pill', name: 'Kapsul', radius: '999px', ratio: 3 / 5, width: 54 },
+  { id: 'archDown', name: 'Lengkung bawah', radius: '18px 18px 999px 999px', ratio: 4 / 5 },
+  { id: 'egg', name: 'Telur', radius: '50% 50% 50% 50% / 60% 60% 40% 40%', ratio: 4 / 5, width: 66 },
+  { id: 'leafLeft', name: 'Daun kiri', radius: '50% 0', ratio: 1, width: 66 },
+  { id: 'drop', name: 'Tetes', radius: '50% 0 50% 50%', ratio: 1, width: 66 },
+  { id: 'clover', name: 'Semanggi', mask: svgMask('M50 13A27 27 0 1 1 87 50A27 27 0 1 1 50 87A27 27 0 1 1 13 50A27 27 0 1 1 50 13Z'), ratio: 1, width: 72 },
+  { id: 'mihrab', name: 'Mihrab', mask: svgMask('M2 100V48C2 36 10 34 12 28 14 20 24 20 30 14 38 8 46 8 50 0 54 8 62 8 70 14 76 20 86 20 88 28 90 34 98 36 98 48V100Z'), ratio: 3 / 4, width: 68 },
+  { id: 'gunungan', name: 'Gunungan', mask: svgMask('M50 0C56 16 96 42 96 74 96 86 88 92 78 92V100H22V92C12 92 4 86 4 74 4 42 44 16 50 0Z'), ratio: 3 / 4, width: 72 },
+  { id: 'fan', name: 'Kipas', mask: svgMask('M0 34C28 2 72 2 100 34L72 96C60 86 40 86 28 96Z'), ratio: 1.2, width: 84 },
+  { id: 'shield', name: 'Perisai', mask: svgMask('M50 0C62 8 80 10 98 8V52C98 76 76 92 50 100 24 92 2 76 2 52V8C20 10 38 8 50 0Z'), ratio: 5 / 6, width: 68 },
+  { id: 'plaque', name: 'Plakat', mask: svgMask('M14 0H86A14 14 0 0 0 100 14V86A14 14 0 0 0 86 100H14A14 14 0 0 0 0 86V14A14 14 0 0 0 14 0Z'), ratio: 4 / 5 },
+  { id: 'sunburst', name: 'Matahari', mask: svgMask(star(20, 48, 42)), ratio: 1, width: 74 },
+  { id: 'cloud', name: 'Awan', mask: svgMask('M24 92C8 92 0 80 0 68 0 54 10 46 20 45 20 22 36 8 54 8 72 8 84 20 86 38 96 42 100 52 100 64 100 80 90 92 76 92Z'), ratio: 1.2, width: 84 },
+  { id: 'slant', name: 'Jajar genjang', mask: svgMask('M18 0H100L82 100H0Z'), ratio: 1, width: 76 },
 ];
 
 const GOLD = 'linear-gradient(135deg, var(--c-primary), color-mix(in srgb, var(--c-primary) 45%, var(--c-bg)), var(--c-primary))';
 const P = 'var(--c-primary)';
 const BG = 'var(--c-bg)';
+const WASH = `color-mix(in srgb, ${P} 50%, transparent)`;
+/** Motif batik kawung: empat kelopak di tiap ubin 14px. */
+const KAWUNG = [['3px 5px', '50% 0'], ['3px 5px', '50% 100%'], ['5px 3px', '0 50%'], ['5px 3px', '100% 50%']]
+  .map(([size, at]) => `radial-gradient(ellipse ${size} at ${at}, ${P} 95%, transparent) 0 0 / 14px 14px`)
+  .join(', ');
 
 export const photoBorders = [
   { id: 'theme', name: 'Ikuti tema' },
@@ -102,6 +122,17 @@ export const photoBorders = [
   { id: 'neon', name: 'Neon', layers: [{ pad: 2, bg: 'var(--c-secondary)' }, { pad: 4, bg: BG }, { pad: 1, bg: 'var(--c-secondary)' }], glow: 'var(--c-secondary)' },
   { id: 'offset', name: 'Bayangan geser', layers: [{ pad: 2, bg: P }], offset: true },
   { id: 'shadow', name: 'Bayangan saja', layers: [], shadow: true },
+  { id: 'silver', name: 'Perak', layers: [{ pad: 6, bg: 'linear-gradient(135deg, #8f959c, #f4f6f8 35%, #a3a9b0 60%, #eef0f2)' }, { pad: 2, bg: '#fff' }], shadow: true },
+  { id: 'roseGold', name: 'Rose gold', layers: [{ pad: 6, bg: 'linear-gradient(135deg, #b76e79, #f7d9d0 40%, #c4818a 65%, #f3cdc4)' }, { pad: 2, bg: '#fff' }], shadow: true },
+  { id: 'antique', name: 'Emas antik', layers: [{ pad: 8, bg: 'conic-gradient(from 45deg, #8a6420, #f3dc9b, #a87a2a, #fff0c2, #8a6420, #f3dc9b, #a87a2a, #fff0c2, #8a6420)' }, { pad: 3, bg: '#6b4c16' }, { pad: 2, bg: '#f3dc9b' }], shadow: true },
+  { id: 'wood', name: 'Kayu', layers: [{ pad: 11, bg: 'repeating-linear-gradient(92deg, #7a5233 0 5px, #8c613e 5px 9px, #6d482c 9px 12px)' }, { pad: 2, bg: '#4d3220' }], shadow: true },
+  { id: 'black', name: 'Hitam galeri', layers: [{ pad: 7, bg: '#1b1a19' }, { pad: 12, bg: '#fbfaf7' }], shadow: true },
+  { id: 'kawung', name: 'Batik kawung', layers: [{ pad: 2, bg: P }, { pad: 13, bg: `${KAWUNG}, var(--c-surface)` }, { pad: 2, bg: P }], shadow: true },
+  { id: 'pastel', name: 'Pastel lembut', layers: [{ pad: 6, bg: `color-mix(in srgb, ${P} 22%, transparent)` }, { pad: 6, bg: `color-mix(in srgb, ${P} 45%, ${BG})` }] },
+  { id: 'candy', name: 'Garis permen', layers: [{ pad: 8, bg: `repeating-linear-gradient(45deg, ${P} 0 8px, #fff 8px 16px)` }, { pad: 3, bg: '#fff' }], shadow: true },
+  { id: 'polka', name: 'Polkadot', layers: [{ pad: 11, bg: `radial-gradient(circle, #fff 2.4px, transparent 2.8px) 0 0 / 10px 10px, ${P}` }, { pad: 2, bg: '#fff' }], shadow: true },
+  { id: 'gingham', name: 'Kotak piknik', layers: [{ pad: 12, bg: `linear-gradient(90deg, ${WASH} 50%, transparent 50%) 0 0 / 12px 12px, linear-gradient(${WASH} 50%, transparent 50%) 0 0 / 12px 12px, #fff` }, { pad: 2, bg: P }] },
+  { id: 'airmail', name: 'Amplop pos', layers: [{ pad: 8, bg: 'repeating-linear-gradient(-45deg, #c8443c 0 10px, #fff 10px 20px, #2f5f9e 20px 30px, #fff 30px 40px)' }, { pad: 4, bg: '#fff' }], shadow: true },
 ];
 
 export const photoDecors = [
@@ -120,6 +151,22 @@ export const photoDecors = [
   { id: 'orbit', name: 'Cincin orbit', special: 'orbit', items: [['dot', 50, -6, 10], ['sparkle', 104, 60, 12]] },
   { id: 'blob', name: 'Noda warna', special: 'blob', items: [] },
   { id: 'corners', name: 'Siku sudut', special: 'corners', items: [] },
+  { id: 'rays', name: 'Sinar', special: 'rays', items: [] },
+  { id: 'cards', name: 'Lembaran miring', special: 'cards', items: [] },
+  { id: 'crown', name: 'Mahkota', items: [['crown', 50, -7, 40], ['sparkle', 6, 10, 14], ['sparkle', 94, 10, 14]] },
+  { id: 'sakura', name: 'Sakura', items: [['sakura', 4, 8, 28], ['sakura', 18, -1, 15, 30], ['petal', -2, 40, 11, 40], ['sakura', 96, 92, 26, 20], ['petal', 84, 101, 12, 100], ['petal', 101, 60, 10, -30]] },
+  { id: 'peony', name: 'Peony', items: [['peony', 5, 92, 36], ['leaf', 20, 101, 18, 40], ['peony', 96, 8, 30], ['leaf', 84, -1, 16, 220], ['leaf', -2, 76, 15, 180]] },
+  { id: 'jasmine', name: 'Melati', items: [['jasmine', 4, 6, 26], ['jasmine', 16, -2, 17], ['jasmine', -3, 20, 15], ['jasmine', 96, 94, 26], ['jasmine', 84, 102, 17], ['jasmine', 103, 80, 15]] },
+  { id: 'frangipani', name: 'Kamboja', items: [['frangipani', 4, 90, 32], ['frangipani', 18, 100, 20, 30], ['frangipani', 97, 10, 26, 15], ['leaf', 86, -1, 16, 230]] },
+  { id: 'roses', name: 'Mawar', items: [['rose', 3, 8, 28], ['rose', 17, 0, 18], ['leaf', -2, 24, 16, 190], ['rose', 97, 92, 28], ['rose', 83, 100, 18], ['leaf', 102, 76, 16, 10]] },
+  { id: 'goldLeaf', name: 'Daun emas', items: [['goldLeaf', 0, 88, 30, -30], ['goldLeaf', 12, 100, 24, 20], ['goldLeaf', 100, 12, 30, 150], ['goldLeaf', 88, 0, 24, 200]] },
+  { id: 'lanterns', name: 'Lampion', items: [['lantern', 0, 14, 30], ['lantern', 13, 3, 20], ['lantern', 100, 14, 30], ['lantern', 87, 3, 20]] },
+  { id: 'ketupat', name: 'Ketupat', items: [['ketupat', 1, 12, 28], ['ketupat', 99, 12, 28], ['crescent', 92, 92, 18, -20], ['star8', 6, 92, 13]] },
+  { id: 'snow', name: 'Salju', items: [['snow', 3, 10, 26], ['snow', 96, 22, 17], ['snow', 92, 92, 24], ['dot', 0, 62, 6], ['snow', 14, 98, 14], ['dot', 70, -4, 5]] },
+  { id: 'bubbles', name: 'Gelembung', items: [['bubble', 2, 84, 28], ['bubble', 14, 98, 17], ['bubble', 97, 14, 23], ['bubble', 88, 0, 13], ['bubble', 101, 34, 10]] },
+  { id: 'fireworks', name: 'Kembang api', items: [['firework', 2, 10, 32], ['firework', 98, 18, 24], ['firework', 92, 94, 28], ['sparkle', 8, 92, 13]] },
+  { id: 'kids', name: 'Dunia anak', items: [['rocket', 0, 14, 28, -20], ['star5', 15, 0, 14], ['cloud', 98, 12, 28], ['paw', 95, 90, 22, 15], ['candy', 4, 92, 22, -20]] },
+  { id: 'graduation', name: 'Toga', items: [['mortarboard', 50, -6, 44, -6], ['star5', 4, 20, 14], ['star5', 96, 20, 14], ['sparkle', 93, 92, 15]] },
 ];
 
 const byId = (list) => (id) => list.find((x) => x.id === id && id !== 'theme') ?? null;

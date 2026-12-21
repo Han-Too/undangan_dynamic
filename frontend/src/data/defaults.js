@@ -61,9 +61,12 @@ export function createDefaultInvitation() {
     /** Tampilan galeri: jumlah foto, 'grid' | 'carousel', geser otomatis. */
     gallery: { count: 4, mode: 'grid', autoplay: true },
     sections: { opening: true, profile: true, event: true, countdown: true, gallery: true, location: true, rsvp: true, gift: true, closing: true },
+    /** Urutan section (daftar id). Kosong = urutan bawaan, lihat `orderSections` di data/sections.js. */
+    sectionOrder: [],
     content: deepMerge(baseContent(), clone(themes[DEFAULT_THEME].copy)),
     photos: { cover: createPhoto(), profile: createPhoto(), gallery: Array.from({ length: MAX_GALLERY }, createPhoto) },
-    music: { enabled: true, custom: false, name: '', volume: 0.6 },
+    /** custom: pakai file unggahan (`name`) · track: id lagu pilihan (data/musicTracks.js), kosong = ikuti tema */
+    music: { enabled: true, custom: false, name: '', track: '', volume: 0.6 },
     location: {
       name: 'Gedung Graha Anggun',
       address: 'Jl. Melati Raya No. 12, Jakarta Selatan',

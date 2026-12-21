@@ -81,4 +81,8 @@ defineEmits(['preview', 'edit', 'save', 'reset']);
   .lbl { display: none; }
   .btn--primary .lbl { display: inline; }
 }
+@media (max-width: 400px) {
+  .actions { gap: 4px; }
+  .btn { padding: 0 9px; }
+}
 </style>

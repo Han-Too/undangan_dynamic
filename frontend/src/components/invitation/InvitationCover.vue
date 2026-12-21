@@ -2,7 +2,7 @@
 import { computed, inject, onBeforeUnmount, ref, watch } from 'vue';
 import { useInvitation } from '../../composables/useInvitation';
 import { CHAR_TEXT_ANIMS } from '../../data/animations';
-import { getBackground } from '../../data/coverBackgrounds';
+import { coverLayouts, getBackground } from '../../data/coverBackgrounds';
 import { formatDateDots } from '../../utils/format';
 import Icon from '../Icon.vue';
 import CoverFrame from './CoverFrame.vue';
@@ -21,8 +21,7 @@ const hasPhoto = computed(() => !!state.photos.cover.src);
 const layout = computed(() => coverDesign.value.layout);
 
 /** Layout yang menaruh foto di dalam bingkai (bukan latar penuh). */
-const HERO_LAYOUTS = ['split', 'circle', 'polaroid'];
-const heroLayout = computed(() => HERO_LAYOUTS.includes(layout.value));
+const heroLayout = computed(() => !!coverLayouts.find((l) => l.id === layout.value)?.hero);
 const fullPhoto = computed(() => hasPhoto.value && !heroLayout.value);
 
 /** Pembuka berdaun (pintu, pintu geser, amplop, belah): latar & foto cover digambar di kedua daun lalu dibuka. */
@@ -44,7 +43,7 @@ const words = computed(() => {
 /** Kata terpanjang menentukan skala huruf nama agar kata panjang tidak terpotong di layar sempit. */
 const nameFit = computed(() => {
   const longest = Math.max(0, ...words.value.map((w) => w.text.length));
-  const limit = layout.value === 'stacked' ? 7 : 10;
+  const limit = { stacked: 7, side: 7, vertical: 6, medallion: 9 }[layout.value] ?? 10;
   return longest > limit ? Math.max(0.55, limit / longest).toFixed(3) : 1;
 });
 /** Inisial untuk layout monogram: "Raka & Ayu" → R & A. */

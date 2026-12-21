@@ -408,6 +408,22 @@ textarea.inv-input { min-height: 88px; resize: vertical; }
 .pf__special[data-special='corners'] i:nth-child(3) { bottom: -12px; left: -12px; border-width: 0 0 2px 2px; }
 .pf__special[data-special='corners'] i:nth-child(4) { bottom: -12px; right: -12px; border-width: 0 2px 2px 0; }
 
+.pf__special[data-special='rays'] i:first-child {
+  inset: -22%;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--c-primary) 42%, transparent) 0 6deg, transparent 6deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, #000 60%, transparent);
+  mask: radial-gradient(closest-side, #000 60%, transparent);
+  animation: inv-spin 80s linear infinite;
+}
+.pf__special[data-special='cards'] i:nth-child(-n + 2) {
+  inset: -3%;
+  background: color-mix(in srgb, var(--c-primary) 30%, var(--c-surface));
+  border: 1px solid color-mix(in srgb, var(--c-primary) 55%, transparent);
+  border-radius: calc(var(--radius) * 0.6);
+  rotate: -7deg;
+}
+.pf__special[data-special='cards'] i:nth-child(2) { background: color-mix(in srgb, var(--c-secondary) 32%, var(--c-surface)); rotate: 6deg; }
+
 /* Gerak foto */
 .pf[data-motion='float'] { animation: pf-float 5s ease-in-out infinite; }
 .pf[data-motion='sway'] { transform-origin: 50% 0; animation: pf-sway 6s ease-in-out infinite; }

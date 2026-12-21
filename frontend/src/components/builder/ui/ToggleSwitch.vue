@@ -15,7 +15,7 @@ const model = defineModel({ type: Boolean, default: false });
 </template>
 
 <style scoped>
-.toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; cursor: pointer; }
+.toggle { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; cursor: pointer; }
 .toggle__text { display: grid; }
 .toggle__track {
   position: relative;

@@ -123,17 +123,33 @@ export const coverBackgrounds = [
 export const getBackground = (id) => coverBackgrounds.find((b) => b.id === id) ?? coverBackgrounds[0];
 
 /** Layout isi cover. */
+/** `hero` = foto ditaruh di dalam bingkai sendiri, bukan sebagai latar penuh. Gaya: styles/cover-layouts.css. */
 export const coverLayouts = [
   { id: 'center', name: 'Tengah', desc: 'Klasik, semua di tengah' },
   { id: 'bottom', name: 'Bawah', desc: 'Foto dominan, teks di bawah' },
   { id: 'card', name: 'Kartu', desc: 'Teks di dalam kartu' },
   { id: 'arch', name: 'Lengkung', desc: 'Teks dalam jendela lengkung' },
   { id: 'editorial', name: 'Editorial', desc: 'Rata kiri, nama besar' },
-  { id: 'split', name: 'Foto atas', desc: 'Foto di atas, teks di bawah' },
+  { id: 'split', name: 'Foto atas', desc: 'Foto di atas, teks di bawah', hero: true },
   { id: 'monogram', name: 'Monogram', desc: 'Inisial besar di atas nama' },
-  { id: 'circle', name: 'Foto bulat', desc: 'Foto dalam lingkaran berbingkai' },
-  { id: 'polaroid', name: 'Polaroid', desc: 'Foto miring ala polaroid' },
+  { id: 'circle', name: 'Foto bulat', desc: 'Foto dalam lingkaran berbingkai', hero: true },
+  { id: 'polaroid', name: 'Polaroid', desc: 'Foto miring ala polaroid', hero: true },
   { id: 'glass', name: 'Kaca', desc: 'Teks di panel kaca buram' },
   { id: 'stacked', name: 'Bertumpuk', desc: 'Nama besar bertumpuk per baris' },
   { id: 'top', name: 'Atas', desc: 'Teks di atas, foto lega di bawah' },
+  { id: 'cornerLeft', name: 'Kiri atas', desc: 'Rata kiri, mulai dari atas' },
+  { id: 'right', name: 'Rata kanan', desc: 'Nama besar di kanan bawah' },
+  { id: 'spread', name: 'Berjauhan', desc: 'Teks tersebar dari atas ke bawah' },
+  { id: 'vertical', name: 'Teks samping', desc: 'Teks atas berdiri di sisi kiri' },
+  { id: 'banner', name: 'Pita', desc: 'Pita selebar layar di tengah' },
+  { id: 'sheet', name: 'Lembar bawah', desc: 'Panel lebar di bawah, foto lega di atas' },
+  { id: 'ticket', name: 'Tiket', desc: 'Kartu tiket dengan takik di sisi' },
+  { id: 'medallion', name: 'Medalion', desc: 'Teks dalam bingkai oval ganda' },
+  { id: 'layered', name: 'Kartu berlapis', desc: 'Kartu dengan lembaran miring di belakang' },
+  { id: 'curve', name: 'Foto melengkung', desc: 'Foto selebar layar dengan tepi melengkung', hero: true },
+  { id: 'photoBottom', name: 'Foto bawah', desc: 'Teks di atas, foto lengkung di bawah', hero: true },
+  { id: 'side', name: 'Foto samping', desc: 'Foto di kiri, teks di kanan', hero: true },
+  { id: 'photoCard', name: 'Kartu foto', desc: 'Foto dan teks dalam satu kartu', hero: true },
+  { id: 'ovalPhoto', name: 'Foto oval', desc: 'Foto oval berbingkai ganda', hero: true },
+  { id: 'heartPhoto', name: 'Foto love', desc: 'Foto berbentuk hati', hero: true },
 ];

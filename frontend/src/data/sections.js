@@ -9,7 +9,7 @@ import InvitationProfile from '../components/invitation/InvitationProfile.vue';
 import InvitationRsvp from '../components/invitation/InvitationRsvp.vue';
 
 /**
- * Daftar section undangan (urutan = urutan tampil), selain Cover.
+ * Daftar section undangan (urutan = urutan tampil bawaan), selain Cover.
  * Menambah section baru: buat komponen, daftarkan di sini, lalu (opsional) tambahkan
  * `sections.<id>` di data/defaults.js agar bisa dimatikan user.
  *
@@ -30,5 +30,26 @@ export const invitationSections = [
   { id: 'closing', label: 'Penutup', component: InvitationClosing, panel: 'general', focus: 'closing' },
 ];
 
-/** Section yang berlaku untuk tema (tema Ucapan tidak punya Acara, RSVP, dll.). */
-export const sectionsForTheme = (theme) => invitationSections.filter((s) => !theme.hiddenSections?.includes(s.id));
+/** Id semua section menurut `order`. Section yang belum tercatat (mis. baru ditambahkan) ditaruh setelah tetangga bawaannya. */
+export function orderSections(order = []) {
+  const defaults = invitationSections.map((s) => s.id);
+  const ids = [...new Set(order)].filter((id) => defaults.includes(id));
+  if (!ids.length) return defaults;
+  defaults.forEach((id, i) => {
+    if (!ids.includes(id)) ids.splice(i ? ids.indexOf(defaults[i - 1]) + 1 : 0, 0, id);
+  });
+  return ids;
+}
+
+/** Section yang berlaku untuk tema (tema Ucapan tidak punya Acara, RSVP, dll.), menurut urutan pilihan user. */
+export const sectionsForTheme = (theme, order) =>
+  orderSections(order)
+    .filter((id) => !theme.hiddenSections?.includes(id))
+    .map((id) => invitationSections.find((s) => s.id === id));
+
+/** Urutan baru setelah satu section dipindah. Indeks = posisi di `sectionsForTheme`; section yang tak berlaku tetap di tempatnya. */
+export function moveSection(theme, order, from, to) {
+  const visible = sectionsForTheme(theme, order).map((s) => s.id);
+  visible.splice(to, 0, ...visible.splice(from, 1));
+  return orderSections(order).map((id) => (theme.hiddenSections?.includes(id) ? id : visible.shift()));
+}

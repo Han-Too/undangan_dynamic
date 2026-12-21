@@ -1,22 +1,19 @@
 <script setup>
-import { computed, reactive, watch } from 'vue';
+import { reactive, watch } from 'vue';
 import { useBuilderUi } from '../../composables/useBuilderUi';
 import { useInvitation } from '../../composables/useInvitation';
-import { sectionsForTheme } from '../../data/sections';
 import AccordionGroup from './ui/AccordionGroup.vue';
 import FieldDate from './ui/FieldDate.vue';
 import FieldText from './ui/FieldText.vue';
 import PanelHeader from './ui/PanelHeader.vue';
-import ToggleSwitch from './ui/ToggleSwitch.vue';
 import Icon from '../Icon.vue';
 
-const { state, theme, isGreeting } = useInvitation();
-const { ui } = useBuilderUi();
+const { state, isGreeting } = useInvitation();
+const { ui, openPanel } = useBuilderUi();
 const c = state.content;
-const sections = computed(() => sectionsForTheme(theme.value));
 
 // Grup yang terbuka; mengikuti `ui.focus` saat user klik "Edit …" di preview.
-const open = reactive({ cover: true, opening: false, profile: false, closing: false, sections: false });
+const open = reactive({ cover: true, opening: false, profile: false, closing: false });
 watch(
   () => ui.focus,
   (focus) => {
@@ -78,9 +75,9 @@ const removePerson = (i) => c.profile.people.splice(i, 1);
       <FieldText v-model="c.closing.signature" :label="isGreeting ? 'Dari (pengirim)' : 'Tanda tangan'" />
     </AccordionGroup>
 
-    <AccordionGroup v-model="open.sections" title="Tampilkan section">
-      <ToggleSwitch v-for="s in sections" :key="s.id" v-model="state.sections[s.id]" :label="s.label" />
-    </AccordionGroup>
+    <button type="button" class="btn btn--block" @click="openPanel('sections')">
+      <Icon name="sliders" :size="15" /> Atur urutan dan tampilan section
+    </button>
   </div>
 </template>
 

@@ -183,6 +183,42 @@ const customized = computed(() => Object.values(state.coverStyle).some(Boolean))
 .lay[data-l='glass'] .lay__box { padding: 10px 4px; background: color-mix(in srgb, #fff 45%, transparent); border: 1px solid #fff; border-radius: 7px; outline: 1px solid color-mix(in srgb, var(--c-primary) 50%, transparent); outline-offset: -3px; }
 .lay[data-l='stacked'] .lay__box b:nth-child(2) { height: 20px; width: 64%; background: repeating-linear-gradient(180deg, var(--c-heading) 0 5px, transparent 5px 7px); }
 .lay[data-l='top'] { place-items: start center; padding-top: 12px; }
+.lay[data-l='cornerLeft'] { place-items: start; }
+.lay[data-l='right'] { place-items: end; }
+.lay:is([data-l='cornerLeft'], [data-l='vertical'], [data-l='side']) .lay__box { justify-items: start; }
+.lay[data-l='right'] .lay__box { justify-items: end; }
+.lay:is([data-l='cornerLeft'], [data-l='right']) .lay__box b:nth-child(2) { height: 13px; width: 90%; }
+.lay[data-l='spread'] .lay__box { height: 100%; align-content: space-between; }
+.lay[data-l='vertical'] .lay__box { padding-left: 14px; }
+.lay[data-l='vertical'] .lay__box b:first-child { position: absolute; top: 18px; bottom: 18px; left: 10px; width: 4px; height: auto; }
+.lay:is([data-l='banner'], [data-l='sheet']) { padding-inline: 0; }
+.lay:is([data-l='banner'], [data-l='sheet'], [data-l='ticket'], [data-l='medallion'], [data-l='layered']) .lay__box { padding: 12px 6px; background: var(--c-surface); border: 0 solid var(--c-primary); }
+.lay[data-l='banner'] .lay__box { border-width: 1px 0; }
+.lay[data-l='sheet'] { place-items: end center; padding-bottom: 0; }
+.lay[data-l='sheet'] .lay__box { border-top-width: 1px; border-radius: 10px 10px 0 0; }
+.lay[data-l='ticket'] .lay__box {
+  border-radius: 5px;
+  -webkit-mask: radial-gradient(circle at 0 62%, transparent 3.5px, #000 4px) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 62%, transparent 3.5px, #000 4px) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(circle at 0 62%, transparent 3.5px, #000 4px) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 62%, transparent 3.5px, #000 4px) 100% 0 / 51% 100% no-repeat;
+}
+.lay[data-l='medallion'] .lay__box { align-content: center; height: 80%; border-width: 1px; border-radius: 50%; outline: 1px solid var(--c-primary); outline-offset: 2px; }
+.lay[data-l='layered'] .lay__box { position: relative; width: 84%; border-width: 1px; }
+.lay[data-l='layered'] .lay__box::before { content: ''; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--c-primary) 40%, var(--c-surface)); rotate: -8deg; }
+.lay[data-l='layered'] { isolation: isolate; }
+.lay:is([data-l='curve'], [data-l='photoBottom'], [data-l='side'], [data-l='photoCard'], [data-l='ovalPhoto'], [data-l='heartPhoto']) .lay__hero { display: block; background: color-mix(in srgb, var(--c-primary) 35%, transparent); }
+.lay[data-l='curve'] { grid-template-rows: 46% 1fr; padding: 0; overflow: hidden; }
+.lay[data-l='curve'] .lay__hero { width: 100%; height: 100%; border-radius: 0 0 50% 50% / 0 0 24% 24%; }
+.lay[data-l='photoBottom'] { grid-template-rows: auto 1fr; padding-bottom: 0; }
+.lay[data-l='photoBottom'] .lay__box { grid-row: 1; }
+.lay[data-l='photoBottom'] .lay__hero { grid-row: 2; width: 70%; height: 100%; border-radius: 99px 99px 0 0; }
+.lay[data-l='side'] { grid-template-columns: 38% 1fr; padding: 0; overflow: hidden; }
+.lay[data-l='side'] .lay__hero { width: 100%; height: 100%; }
+.lay[data-l='photoCard'] { grid-template-rows: 36% auto; align-content: center; }
+.lay[data-l='photoCard'] .lay__hero { width: 86%; height: 100%; border: 3px solid var(--c-surface); border-bottom: 0; border-radius: 5px 5px 0 0; }
+.lay[data-l='photoCard'] .lay__box { width: 86%; background: var(--c-surface); border-radius: 0 0 5px 5px; }
+.lay:is([data-l='ovalPhoto'], [data-l='heartPhoto']) { grid-template-rows: auto auto; align-content: center; gap: 5px; }
+.lay[data-l='ovalPhoto'] .lay__hero { width: 40%; aspect-ratio: 3 / 4; border-radius: 50%; box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 3px var(--c-primary); }
+.lay[data-l='heartPhoto'] .lay__hero { width: 52%; aspect-ratio: 1.06; clip-path: polygon(50% 100%, 8% 58%, 0 32%, 8% 10%, 28% 0, 50% 16%, 72% 0, 92% 10%, 100% 32%, 92% 58%); }
 .lay[data-l='split'] .lay__hero {
   display: block;
   width: 80%;
