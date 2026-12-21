@@ -1,5 +1,6 @@
 import { computed, ref, watch } from 'vue';
-import { getDefaultMusicUrl } from '../utils/defaultMusic';
+import { getThemeTrackId } from '../data/themeMusic';
+import { getTrackUrl } from '../utils/defaultMusic';
 import { useInvitation } from './useInvitation';
 
 /**
@@ -12,8 +13,10 @@ const playing = ref(false);
 let wired = false;
 
 export function useMusic() {
-  const { state, audioUrl } = useInvitation();
-  const source = computed(() => audioUrl.value || (state.music.enabled ? getDefaultMusicUrl() : ''));
+  const { state, audioUrl, theme, meta } = useInvitation();
+  // Lagu unggahan selalu menang; tanpa unggahan, lagu mengikuti tema.
+  // `meta` kosong = undangan belum dimuat, jadi temanya belum diketahui.
+  const source = computed(() => audioUrl.value || (state.music.enabled && meta.value ? getTrackUrl(getThemeTrackId(theme.value)) : ''));
 
   if (audio && !wired) {
     wired = true;

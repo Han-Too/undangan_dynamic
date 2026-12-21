@@ -2,16 +2,18 @@
 import { computed, ref } from 'vue';
 import { MAX_AUDIO_MB, useInvitation } from '../../composables/useInvitation';
 import { useMusic } from '../../composables/useMusic';
+import { getThemeTrack } from '../../data/themeMusic';
 import { useToast } from '../../composables/useToast';
 import Icon from '../Icon.vue';
 import FieldRange from './ui/FieldRange.vue';
 import PanelHeader from './ui/PanelHeader.vue';
 import ToggleSwitch from './ui/ToggleSwitch.vue';
 
-const { state, setAudio, removeAudio } = useInvitation();
+const { state, theme, setAudio, removeAudio } = useInvitation();
 const { playing, toggle } = useMusic();
 const { push } = useToast();
 const input = ref(null);
+const track = computed(() => getThemeTrack(theme.value));
 
 const volume = computed({
   get: () => Math.round(state.music.volume * 100),
@@ -43,8 +45,8 @@ function onFile(e) {
           <Icon :name="playing ? 'pause' : 'play'" :size="18" />
         </button>
         <div class="track__meta">
-          <strong>{{ state.music.custom ? state.music.name || 'Musik kustom' : 'Musik bawaan' }}</strong>
-          <small>{{ state.music.custom ? 'File yang Anda unggah' : 'Placeholder instrumental (loop)' }}</small>
+          <strong>{{ state.music.custom ? state.music.name || 'Musik kustom' : track.name }}</strong>
+          <small>{{ state.music.custom ? 'File yang Anda unggah' : `Bawaan tema · ${track.desc}` }}</small>
         </div>
         <span v-if="playing" class="bars" aria-hidden="true"><i /><i /><i /></span>
       </div>
