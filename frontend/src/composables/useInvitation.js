@@ -1,5 +1,6 @@
 import { computed, reactive, ref, shallowRef, watchEffect } from 'vue';
 import { getDensity, getParticlePreset } from '../data/animations';
+import { getCulturalIntro, themeCulture } from '../data/culturalIntros';
 import { baseContent, createDefaultInvitation, createPhoto, MAX_GALLERY } from '../data/defaults';
 import { fontStack, getFont } from '../data/fonts';
 import { patterns } from '../data/patterns';
@@ -53,8 +54,9 @@ const motion = computed(() => {
   const a = state.animation;
   const t = theme.value.motion;
   if (!a.enabled) {
-    return { enabled: false, reveal: 'none', opening: 'none', coverText: 'none', photo: 'none', burst: false, ornaments: false, luxury: false, trail: false, tilt: false, shimmer: false, rays: false };
+    return { enabled: false, reveal: 'none', opening: 'none', coverText: 'none', photo: 'none', burst: false, ornaments: false, luxury: false, trail: false, tilt: false, shimmer: false, rays: false, culture: null, intro: false, seams: false };
   }
+  const culture = getCulturalIntro(a.culture || themeCulture(theme.value));
   return {
     enabled: true,
     reveal: a.reveal || t.reveal,
@@ -68,8 +70,18 @@ const motion = computed(() => {
     tilt: a.tilt,
     shimmer: a.shimmer,
     rays: a.rays,
+    /** Definisi budaya aktif (null = tanpa pembuka budaya & ornamen penghubung). */
+    culture,
+    intro: !!culture && a.intro,
+    seams: !!culture && a.seams,
   };
 });
+
+/**
+ * Perangkat berdaya rendah (≤ 4 inti CPU atau ≤ 2 GB RAM): partikel latar dikurangi agar gulir tetap mulus.
+ * Dihitung sekali; nilai `deviceMemory` hanya ada di browser Chromium.
+ */
+const LOW_POWER = typeof navigator !== 'undefined' && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 2);
 
 /** Konfigurasi latar animasi (BackgroundFx) setelah pilihan partikel / kepadatan / saklar animasi diterapkan. */
 const fx = computed(() => {
@@ -78,7 +90,7 @@ const fx = computed(() => {
   const preset = getParticlePreset(a.particles);
   const particles = { ...base.particles, ...(preset ? { shapes: preset.shapes, motion: preset.motion, size: preset.size ?? base.particles.size } : {}) };
   if (a.motion) particles.motion = a.motion;
-  particles.count = a.particles === 'none' ? 0 : Math.round((preset?.count ?? base.particles.count) * getDensity(a.density).factor);
+  particles.count = a.particles === 'none' ? 0 : Math.round((preset?.count ?? base.particles.count) * getDensity(a.density).factor * (LOW_POWER ? 0.6 : 1));
   return { ...base, particles, still: !a.enabled, patternMotion: a.enabled ? base.patternMotion : 'none', scene: a.scene ? theme.value.scene ?? 'none' : 'none' };
 });
 

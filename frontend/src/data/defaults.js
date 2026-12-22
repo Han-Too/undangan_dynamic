@@ -39,6 +39,8 @@ export function createDefaultInvitation() {
      * particles: id preset | '' · motion: arah partikel | '' · density: low | normal | high
      * scene: ilustrasi latar berlapis (data/scenes.js) · luxury: smooth scroll + teks terkuak + parallax (GSAP & Lenis)
      * trail: jejak kilau sentuhan · tilt: kedalaman 3D cover · shimmer: kilau emas tombol & judul · rays: sinar cahaya di cover
+     * culture: pembuka budaya (data/culturalIntros.js), '' = ikuti tema, 'none' = tanpa
+     * intro: adegan pembuka sinematik setelah "Buka Undangan" · seams: ornamen budaya penghubung antar-section
      */
     animation: {
       enabled: true,
@@ -57,6 +59,9 @@ export function createDefaultInvitation() {
       shimmer: true,
       rays: false,
       ornaments: true,
+      culture: '',
+      intro: true,
+      seams: true,
     },
     /** Tampilan galeri: jumlah foto, 'grid' | 'carousel', geser otomatis. */
     gallery: { count: 4, mode: 'grid', autoplay: true },

@@ -2,6 +2,8 @@
 import { inject } from 'vue';
 import Icon from '../Icon.vue';
 import { reveal as vReveal } from '../../directives/reveal';
+import { useInvitation } from '../../composables/useInvitation';
+import SectionSeam from './SectionSeam.vue';
 
 /**
  * Pembungkus tiap section: memberi animasi muncul + tombol "Edit" saat dipakai di builder.
@@ -15,10 +17,13 @@ defineProps({
 });
 
 const editor = inject('invEditor', null);
+/** Ornamen budaya penghubung antar-section (disembunyikan di section pertama lewat CSS). */
+const { motion } = useInvitation();
 </script>
 
 <template>
   <section class="inv-section" :data-section="id">
+    <SectionSeam v-if="motion.seams" :glyph="motion.culture.glyph" />
     <div v-reveal class="inv-section__inner">
       <slot />
     </div>

@@ -2,6 +2,7 @@
 import { computed, reactive } from 'vue';
 import { useBuilderUi } from '../../composables/useBuilderUi';
 import { useInvitation } from '../../composables/useInvitation';
+import { culturalIntros, getCulturalIntro, themeCulture } from '../../data/culturalIntros';
 import { coverTextAnims, densities, openingAnims, particleMotions, particlePresets, photoMotions, revealAnims } from '../../data/animations';
 import Icon from '../Icon.vue';
 import { shapes } from '../invitation/fx/shapes';
@@ -16,7 +17,7 @@ import ToggleSwitch from './ui/ToggleSwitch.vue';
 const { state, theme } = useInvitation();
 const { replayCover } = useBuilderUi();
 const a = state.animation;
-const open = reactive({ opening: true, reveal: true, text: false, particles: true, extra: true });
+const open = reactive({ culture: true, opening: true, reveal: true, text: false, particles: true, extra: true });
 
 /** Grup pilihan bertema: key di state.animation ↔ key di theme.motion. */
 const choiceGroups = computed(() => [
@@ -33,9 +34,22 @@ const setChoice = (key, id, replay) => {
 const themeName = (list, key) => list.find((o) => o.id === theme.value.motion[key])?.name ?? '';
 
 const particleIcon = (p) => (p.shapes ? shapes[p.shapes[0]] : '');
-const customized = computed(() => ['reveal', 'opening', 'coverText', 'photo', 'particles', 'motion'].some((k) => a[k]) || a.density !== 'normal');
+const customized = computed(() => ['reveal', 'opening', 'coverText', 'photo', 'particles', 'motion', 'culture'].some((k) => a[k]) || a.density !== 'normal');
+
+/** Pembuka budaya: '' = ikuti tema, 'none' = tanpa, selain itu id dari data/culturalIntros.js. */
+const themeCultureName = computed(() => getCulturalIntro(themeCulture(theme.value))?.name ?? 'Tanpa');
+const activeCulture = computed(() => (a.culture === 'none' ? null : getCulturalIntro(a.culture || themeCulture(theme.value))));
+const setCulture = (id) => {
+  a.culture = id;
+  replayCover();
+};
+/** Swatch mini: warna daun & aksen budaya ('primary'/'secondary' = warna tema). */
+const swatch = (ci) => {
+  const tone = (v) => (v === 'primary' ? 'var(--ui-accent)' : v === 'secondary' ? 'var(--ui-ink)' : v);
+  return { background: `linear-gradient(135deg, ${tone(ci.palette.leaf)} 55%, ${tone(ci.palette.accent)} 55%)` };
+};
 function resetAll() {
-  Object.assign(a, { enabled: true, reveal: '', opening: '', coverText: '', photo: '', particles: '', motion: '', density: 'normal', burst: true, ornaments: true, scene: true, luxury: true, trail: true, tilt: true, shimmer: true, rays: false });
+  Object.assign(a, { enabled: true, reveal: '', opening: '', coverText: '', photo: '', particles: '', motion: '', density: 'normal', burst: true, ornaments: true, scene: true, luxury: true, trail: true, tilt: true, shimmer: true, rays: false, culture: '', intro: true, seams: true });
 }
 </script>
 
@@ -53,6 +67,40 @@ function resetAll() {
     </div>
 
     <fieldset class="groups" :disabled="!a.enabled">
+      <AccordionGroup v-model="open.culture" title="Pembuka Budaya Sinematik">
+        <p class="note">
+          Adegan pembuka setelah tamu menekan <b>Buka Undangan</b>: letterbox sinematik, lambang budaya tergambar,
+          salam &amp; nama pasangan, lalu daun bermotif adat tersibak. Ketuk layar untuk melewati.
+        </p>
+        <div class="cultures" role="radiogroup" aria-label="Pembuka budaya">
+          <button type="button" role="radio" class="culture" :class="{ 'is-on': !a.culture }" :aria-checked="!a.culture" @click="setCulture('')">
+            <span class="culture__sw culture__sw--theme" aria-hidden="true"><Icon name="palette" :size="14" /></span>
+            <span class="culture__txt"><b>Ikuti tema</b><small>{{ themeCultureName }}</small></span>
+          </button>
+          <button
+            v-for="ci in culturalIntros"
+            :key="ci.id"
+            type="button"
+            role="radio"
+            class="culture"
+            :class="{ 'is-on': a.culture === ci.id }"
+            :aria-checked="a.culture === ci.id"
+            @click="setCulture(ci.id)"
+          >
+            <span class="culture__sw" :style="swatch(ci)" aria-hidden="true" />
+            <span class="culture__txt"><b>{{ ci.name }}</b><small>{{ ci.desc }}</small></span>
+          </button>
+          <button type="button" role="radio" class="culture" :class="{ 'is-on': a.culture === 'none' }" :aria-checked="a.culture === 'none'" @click="setCulture('none')">
+            <span class="culture__sw culture__sw--theme" aria-hidden="true"><Icon name="x" :size="14" /></span>
+            <span class="culture__txt"><b>Tanpa</b><small>Hanya animasi buka biasa</small></span>
+          </button>
+        </div>
+        <fieldset class="sub" :disabled="!activeCulture">
+          <ToggleSwitch v-model="a.intro" label="Adegan pembuka sinematik" hint="Diputar sekali setelah cover dibuka (± 4,5 detik), menggantikan tampilan animasi buka." />
+          <ToggleSwitch v-model="a.seams" label="Ornamen budaya antar-section" hint="Garis emas dengan lambang budaya tergambar di setiap pergantian section." />
+        </fieldset>
+      </AccordionGroup>
+
       <AccordionGroup v-for="g in choiceGroups" :key="g.key" v-model="open[g.acc]" :title="g.title">
         <div class="chips" role="radiogroup" :aria-label="g.title">
           <button type="button" role="radio" class="chipbtn" :class="{ 'is-on': isOn(g.key, '') }" :aria-checked="isOn(g.key, '')" @click="setChoice(g.key, '', g.replay)">
@@ -126,6 +174,29 @@ function resetAll() {
 </template>
 
 <style scoped>
+.note { margin: 0 0 10px; font-size: 12.5px; line-height: 1.55; color: var(--ui-muted); }
+.cultures { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.culture {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 8px 10px;
+  text-align: left;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.culture:hover { border-color: var(--ui-ink); transform: translateY(-1px); }
+.culture.is-on { border-color: var(--ui-ink); box-shadow: inset 0 0 0 1px var(--ui-ink); }
+.culture__sw { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
+.culture__sw--theme { color: var(--ui-muted); background: var(--ui-sunken); }
+.culture__txt { display: grid; min-width: 0; line-height: 1.25; }
+.culture__txt b { font-size: 12.5px; color: var(--ui-ink); }
+.culture__txt small { overflow: hidden; font-size: 11px; color: var(--ui-muted); text-overflow: ellipsis; white-space: nowrap; }
+.sub { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; border: 0; min-width: 0; transition: opacity 0.2s; }
+.sub:disabled { opacity: 0.45; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; }
 .master { padding: 12px 14px; background: var(--ui-accent-soft); border-radius: var(--ui-radius); }
 .master.is-off { background: var(--ui-sunken); }

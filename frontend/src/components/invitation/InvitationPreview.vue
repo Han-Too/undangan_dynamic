@@ -1,11 +1,12 @@
 <script setup>
-import { computed, onBeforeUnmount, provide, ref, toRef } from 'vue';
+import { computed, onBeforeUnmount, onMounted, provide, ref, toRef } from 'vue';
 import { useInvitation } from '../../composables/useInvitation';
 import { useLuxuryMotion } from '../../composables/useLuxuryMotion';
 import { useMusic } from '../../composables/useMusic';
 import { usePointerTrail } from '../../composables/usePointerTrail';
 import { sectionsForTheme } from '../../data/sections';
 import { closePhotoViewer, openPhotoViewer } from '../../utils/photoViewer';
+import CulturalIntro from './CulturalIntro.vue';
 import BackgroundFx from './fx/BackgroundFx.vue';
 import SceneFx from './fx/SceneFx.vue';
 import { shapes } from './fx/shapes';
@@ -40,13 +41,31 @@ const sections = computed(() => sectionsForTheme(theme.value, state.sectionOrder
 
 usePointerTrail(root, () => motion.value.trail);
 
+/**
+ * Pembuka budaya sinematik (CulturalIntro). `introHold` menahan isi undangan tetap terkunci
+ * di balik daun pembuka; dilepas saat daun mulai tersibak agar isi masuk bersamaan.
+ */
+const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const introKey = ref(0);
+const introOn = ref(false);
+const introHold = ref(false);
+function startIntro() {
+  introKey.value++;
+  introOn.value = true;
+  introHold.value = true;
+}
+function endIntro() {
+  introOn.value = false;
+  introHold.value = false;
+}
+
 /** GSAP + Lenis: aktif setelah cover dibuka. SplitText hanya di halaman tamu (lihat useLuxuryMotion). */
 const luxury = useLuxuryMotion({
   root,
   scroller,
   content,
   enabled: () => motion.value.luxury,
-  opened: () => opened.value,
+  opened: () => opened.value && !introHold.value,
   splitText: () => !props.editable,
   deps: () => [theme.value.id, fx.value.scene, motion.value.reveal, sections.value.map((s) => s.id).join()],
 });
@@ -79,7 +98,9 @@ function fireBurst({ x, y }) {
 }
 
 function open(origin) {
-  if (origin && motion.value.burst) fireBurst(origin);
+  const withIntro = motion.value.intro && !reducedMotion();
+  if (withIntro) startIntro();
+  else if (origin && motion.value.burst) fireBurst(origin);
   opened.value = true;
   play(); // dipanggil dari klik user, jadi lolos kebijakan autoplay browser
   luxury.scrollTo(0, { immediate: true });
@@ -91,12 +112,49 @@ function scrollToSection(id) {
 }
 
 function showCover() {
+  endIntro();
   opened.value = false;
   pause();
   luxury.scrollTo(0, { immediate: true });
 }
 
 defineExpose({ scrollToSection, showCover });
+
+/* ── Micro-interaction: riak cahaya dari titik sentuh pada tombol undangan ── */
+function onPress(e) {
+  if (!motion.value.enabled || e.button > 0) return;
+  const btn = e.target.closest?.('.inv-btn, .inv-choice span, .inv-music');
+  if (!btn || btn.disabled) return;
+  const box = btn.getBoundingClientRect();
+  const size = Math.max(box.width, box.height) * 2.2;
+  const dot = document.createElement('span');
+  dot.className = 'inv-ripple';
+  dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - box.left - size / 2}px;top:${e.clientY - box.top - size / 2}px`;
+  btn.classList.add('has-ripple');
+  btn.appendChild(dot);
+  dot.addEventListener('animationend', () => dot.remove(), { once: true });
+}
+
+/* ── Benang emas penanda progres gulir (rAF, tanpa reflow berulang) ── */
+const progress = ref(null);
+let ticking = false;
+function onScroll() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    ticking = false;
+    const el = scroller.value;
+    if (!el || !progress.value) return;
+    const max = el.scrollHeight - el.clientHeight;
+    progress.value.style.transform = `scaleX(${max > 0 ? Math.min(1, el.scrollTop / max) : 0})`;
+  });
+}
+
+/* ── Performa: hentikan animasi CSS saat tab tidak terlihat ── */
+const hidden = ref(false);
+const onVisibility = () => (hidden.value = document.hidden);
+onMounted(() => document.addEventListener('visibilitychange', onVisibility));
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisibility));
 </script>
 
 <template>
@@ -111,11 +169,15 @@ defineExpose({ scrollToSection, showCover });
     :data-anim="motion.enabled ? 'on' : 'off'"
     :data-orn-motion="motion.ornaments ? 'on' : 'off'"
     :data-shimmer="motion.shimmer ? 'on' : 'off'"
+    :data-seams="motion.seams ? 'on' : 'off'"
+    :data-culture="motion.culture?.id"
+    :data-paused="hidden || null"
+    @pointerdown="onPress"
   >
     <BackgroundFx :fx="fx" />
     <SceneFx :scene="fx.scene" :still="fx.still" />
 
-    <div ref="scroller" class="inv-scroll" :class="{ 'is-locked': !opened }">
+    <div ref="scroller" class="inv-scroll" :class="{ 'is-locked': !opened || introHold }" @scroll.passive="onScroll">
       <div ref="content" class="inv-scroll__content">
         <SectionShell v-for="s in sections" :id="s.id" :key="`${s.id}-${motion.reveal}`" :label="s.label" :panel="s.panel" :focus="s.focus">
           <component :is="s.component" />
@@ -136,6 +198,8 @@ defineExpose({ scrollToSection, showCover });
         v-html="p.svg"
       />
     </div>
+    <span v-show="opened && !introOn && motion.enabled" ref="progress" class="inv-progress" aria-hidden="true" />
     <MusicButton v-if="opened && state.music.enabled" />
+    <CulturalIntro v-if="introOn && motion.culture" :key="introKey" :culture="motion.culture" @reveal="introHold = false" @done="endIntro" />
   </div>
 </template>

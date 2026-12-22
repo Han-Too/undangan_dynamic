@@ -471,6 +471,7 @@ const LIST = [
   ['moonlitGarden', 'Taman Bulan', 'Bunga malam & cahaya bulan', 'garden', c('#e6d3a3', '#8d7ab8', '#141826', '#1d2235', '#ece7da'), { scene: 'moonGarden', cover: { background: 'night' }, fonts: { heading: 'Playfair Display', body: 'Lato' }, fx: fx(['firefly', 'flower'], 16, 'float', [8, 16]) }],
   ['whisperPetals', 'Bisikan Kelopak', 'Floral minimal, ruang putih', 'garden', c('#d7b4a8', '#a58b84', '#fbf9f7', '#ffffff', '#45393a'), { scene: 'minimalFloral', sectionStyle: 'minimal', cover: { background: 'plain', frame: 'roses' }, fx: fx(['petal'], 8, 'fall', [10, 16]) }],
   ['secretForest', 'Hutan Bunga Rahasia', 'Hutan berbunga, kunang-kunang', 'garden', c('#d9a3b5', '#4f7a5c', '#f3f5ee', '#fcfdf9', '#2e3b30'), { scene: 'enchanted', fx: fx(['firefly', 'petal', 'butterfly'], 18, 'float', [8, 16]) }],
+  ['enchantedGarden', 'The Enchanted Garden', 'Pohon tersibak, gapura rambat, kunang-kunang', 'garden', c('#b9a06a', '#4f6f52', '#f5f6ef', '#fdfdf8', '#2f3a2e'), { culture: 'garden', scene: 'enchanted', fx: fx(['firefly', 'petal', 'butterfly'], 16, 'float', [8, 16]), motion: { opening: 'curtain', reveal: 'glide', coverText: 'blur', photo: 'float' }, photo: { shape: 'oval', border: 'double', decor: 'flowers' } }],
   ['eternalRose', 'Taman Mawar Abadi', 'Mawar merah, renda klasik', 'garden', c('#c9848f', '#7c2d3a', '#fcf4f3', '#fffafa', '#43252b'), { scene: 'roseGarden', fx: fx(['rose', 'petal'], 14, 'fall', [10, 20]), cover: { frame: 'roses' } }],
   ['eternalBloom', 'Mekar Abadi', 'Floral mewah, bingkai barok', 'garden', c('#c8a165', '#a8566b', '#fbf6f0', '#fffcf8', '#3f2d2a'), { cover: { frame: 'baroque' } }],
   ['bohoNature', 'Bohemian Alam', 'Pampas, terakota, bunga liar', 'garden', c('#c08a5b', '#7b8a5a', '#f6efe4', '#fffaf2', '#3d3326'), { scene: 'bohemian', fonts: { heading: 'Italianno', body: 'Jost' }, fx: fx(['leaf', 'flower'], 12, 'fall', [10, 18]) }],
@@ -487,6 +488,7 @@ const LIST = [
   ['ivoryLetter', 'Surat Gading', 'Surat cinta beludru & segel', 'elegant', c('#b7965c', '#6b1f2a', '#f7f1e6', '#fffbf3', '#3a2620'), { scene: 'minimalFloral', motion: { opening: 'envelope', reveal: 'fadeUp' }, cover: { background: 'damask', frame: 'lace' }, vars: vars('8px', '999px', '0 10px 24px -14px rgba(90,30,40,.5)', '.04em'), headingColor: 'secondary', fonts: { heading: 'Pinyon Script', body: 'Cormorant Garamond' } }],
   ['silverMirror', 'Cermin Mawar Perak', 'Maroon & perak berkilau', 'elegant', c('#b8bcc4', '#7a1f32', '#fbf6f5', '#ffffff', '#3a2027'), { scene: 'roseGarden', cover: { background: 'marble', frame: 'baroque' }, fx: fx(['rose', 'sparkle'], 12, 'fall', [8, 16]) }],
   ['maroonAtelier', 'Atelier Marun', 'Marun & emas premium', 'elegant', c('#d2ad6b', '#6e1423', '#fbf4ec', '#fffaf4', '#3a1a1f'), { scene: 'roseGarden', cover: { background: 'damask', frame: 'royal' } }],
+  ['modernElegance', 'Modern Elegance', 'Ivory, hitam & emas, sinematik', 'elegant', c('#b99a5b', '#1d1b19', '#f7f4ee', '#fffdf9', '#1d1b19'), { culture: 'elegance', scene: 'minimal', sectionStyle: 'minimal', cover: { layout: 'center', frame: 'single', background: 'plain' }, motion: { reveal: 'blur', opening: 'zoom', coverText: 'tracking', photo: 'none' }, fx: fx(['sparkle', 'dot'], 10, 'twinkle', [4, 10]) }],
   ['rusticWood', 'Kayu Emas Rustic', 'Serat kayu, lampu gantung', 'elegant', c('#c69a4f', '#6b4a2f', '#f4ecdf', '#fffaf1', '#3a2c1f'), { scene: 'rustic', cover: { background: 'paper', frame: 'leaves' }, fonts: { heading: 'Alex Brush', body: 'Lora' }, fx: fx(['leaf', 'firefly'], 12, 'float', [8, 16]), vars: vars('12px', '999px', '0 10px 24px -12px rgba(100,70,40,.5)') }],
   ['rusticClassic', 'Rustic Klasik', 'Kertas kraft, bunga kering', 'elegant', c('#b8924f', '#7a5a3a', '#f7f0e3', '#fffbf3', '#3d3022'), { scene: 'rustic', cover: { background: 'paper', frame: 'laurel' }, fonts: { heading: 'Great Vibes', body: 'Lora' }, vars: vars('12px', '999px', '0 10px 24px -12px rgba(100,70,40,.5)') }],
   ['snowElegance', 'Salju Anggun', 'Musim dingin, pinus bersalju', 'elegant', c('#9fb6cc', '#5b7894', '#f6f9fc', '#ffffff', '#2b3a4a'), { scene: 'snow', cover: { background: 'glow', frame: 'snow' }, fx: fx(['snow', 'dot'], 22, 'fall', [8, 16]), fonts: { heading: 'Cormorant Garamond', body: 'Lato' } }],
@@ -515,12 +517,12 @@ const LIST = [
   ['pendopoSenja', 'Pendopo Senja', 'Lorong joglo, gunungan menyibak', 'jawa', c('#c9a15a', '#6b3f23', '#f6eedf', '#fffaf0', '#3a2615'), { scene: 'pendopo', cover: { background: 'dusk' } }],
   ['sekarJawi', 'Sekar Jawi', 'Sogan & prada, melati', 'jawa', c('#b98d4e', '#4f5d3a', '#f5efe2', '#fffbf2', '#33301f')],
   ['batikParang', 'Batik Parang', 'Parang klasik, cokelat sogan', 'jawa', c('#b8893f', '#5a3a22', '#f3ebdc', '#fffaf0', '#33231a'), { pattern: { id: 'parang', size: 44, opacity: 0.07 }, cover: { background: 'parang' } }],
-  ['pasundan', 'Kembang Pasundan', 'Bambu, melati, hijau Sunda', 'jawa', c('#c3a35c', '#3f6b4f', '#f4f1e6', '#fffdf6', '#2b3a2f'), { scene: 'sunda', copyOf: 'sunda', pattern: { id: 'megamendung', size: 140, opacity: 0.06 }, cover: { frame: 'cloud', background: 'megamendung' }, ornaments: { divider: 'floral', corner: 'tumpal', frame: 'arch', band: true } }],
+  ['pasundan', 'Kembang Pasundan', 'Bambu, melati, hijau Sunda', 'jawa', c('#c3a35c', '#3f6b4f', '#f4f1e6', '#fffdf6', '#2b3a2f'), { culture: 'sunda', scene: 'sunda', copyOf: 'sunda', pattern: { id: 'megamendung', size: 140, opacity: 0.06 }, cover: { frame: 'cloud', background: 'megamendung' }, ornaments: { divider: 'floral', corner: 'tumpal', frame: 'arch', band: true } }],
 
   /* ── Adat Sumatra & Melayu ── */
-  ['rumahGadang', 'Rumah Gadang Senja', 'Marun, kayu ukir, gonjong', 'sumatra', c('#d4a94f', '#c0392b', '#2b1410', '#3a1c16', '#f3e3c3'), { cover: { background: 'dusk' } }],
-  ['suntiang', 'Suntiang Emas', 'Mahkota suntiang, marun', 'sumatra', c('#d9b15c', '#8c1d24', '#fbf2e3', '#fffaf2', '#3a1d17')],
-  ['mahligaiMinang', 'Mahligai Minang', 'Pelaminan Minang 3D', 'sumatra', c('#cfa452', '#5c1a1b', '#f7efe0', '#fffaf1', '#331b17')],
+  ['rumahGadang', 'Rumah Gadang Senja', 'Marun, kayu ukir, gonjong', 'sumatra', c('#d4a94f', '#c0392b', '#2b1410', '#3a1c16', '#f3e3c3'), { culture: 'minang', cover: { background: 'dusk' } }],
+  ['suntiang', 'Suntiang Emas', 'Mahkota suntiang, marun', 'sumatra', c('#d9b15c', '#8c1d24', '#fbf2e3', '#fffaf2', '#3a1d17'), { culture: 'minang' }],
+  ['mahligaiMinang', 'Mahligai Minang', 'Pelaminan Minang 3D', 'sumatra', c('#cfa452', '#5c1a1b', '#f7efe0', '#fffaf1', '#331b17'), { culture: 'minang' }],
   ['gayoHighland', 'Dataran Tinggi Gayo', 'Bukit kopi, kerawang', 'sumatra', c('#d1a54f', '#6b1d1d', '#f4efe3', '#fffbf3', '#33221c'), { scene: 'gayo', copyOf: 'aceh', pattern: { id: 'kerawang', size: 60, opacity: 0.08 }, ornaments: { divider: 'spiral', corner: 'tumpal', frame: 'arch', band: true } }],
   ['kerawangGayo', 'Kerawang Gayo', 'Motif kerawang di latar gelap', 'sumatra', c('#e2b04a', '#d1372f', '#1b1714', '#262019', '#f1e5cf'), { scene: 'gayo', copyOf: 'aceh', pattern: { id: 'kerawang', size: 60, opacity: 0.1 }, ornaments: { divider: 'spiral', corner: 'tumpal', frame: 'arch', band: true } }],
   ['samanAceh', 'Rapai & Saman', 'Rapai, saman, hijau Aceh', 'sumatra', c('#d6a94e', '#1e5a3c', '#f4efe2', '#fffbf2', '#24301f'), { scene: 'aceh', copyOf: 'aceh', pattern: { id: 'islamicStar', size: 80, opacity: 0.06 } }],
@@ -533,7 +535,7 @@ const LIST = [
   ['pituRuang', 'Tujuh Ruang', 'Rumah adat Gayo bertingkat', 'sumatra', c('#cfa24e', '#5a2d1a', '#f5eee0', '#fffaf1', '#33241b'), { scene: 'gayo', copyOf: 'aceh', pattern: { id: 'kerawang', size: 60, opacity: 0.07 } }],
   ['kerawangMinimal', 'Benang Kerawang', 'Garis kerawang minimalis', 'sumatra', c('#b7863f', '#8c2b25', '#fbf9f4', '#ffffff', '#2d2520'), { scene: 'minimal', copyOf: 'aceh', sectionStyle: 'minimal', pattern: { id: 'kerawang', size: 60, opacity: 0.05 }, cover: { background: 'plain', frame: 'double' } }],
   ['pelitaAceh', 'Pelita Aceh', 'Lentera menyala di malam Aceh', 'sumatra', c('#e8c06a', '#2f8a6b', '#0f1714', '#16211c', '#efe6d0'), { scene: 'islamicNight', copyOf: 'aceh', cover: { background: 'night' } }],
-  ['gorgaToba', 'Gorga Toba', 'Ukiran gorga merah-hitam-putih', 'sumatra', c('#c9302c', '#1a1a1a', '#f6f1ea', '#fffaf4', '#2a1c1a'), { scene: 'batak', copyOf: 'batak', pattern: { id: 'gorga', size: 60, opacity: 0.08 }, ornaments: { divider: 'spiral', corner: 'tumpal', frame: 'arch', band: true } }],
+  ['gorgaToba', 'Gorga Toba', 'Ukiran gorga merah-hitam-putih', 'sumatra', c('#c9302c', '#1a1a1a', '#f6f1ea', '#fffaf4', '#2a1c1a'), { culture: 'batak', scene: 'batak', copyOf: 'batak', pattern: { id: 'gorga', size: 60, opacity: 0.08 }, ornaments: { divider: 'spiral', corner: 'tumpal', frame: 'arch', band: true } }],
   ['tenunPelita', 'Tenun Pelita', 'Tenun biru, cahaya pelita', 'sumatra', c('#d4ad5b', '#1f4e5f', '#f6f1e5', '#fffbf3', '#20323a'), { scene: 'melayu', copyOf: 'melayu', pattern: { id: 'tenun', size: 44, opacity: 0.08 } }],
   ['songketKencana', 'Songket Kencana', 'Songket ungu bertabur emas', 'sumatra', c('#dbb258', '#6b1f45', '#f8f0e6', '#fffaf3', '#35202d'), { scene: 'melayu', copyOf: 'melayu' }],
   ['pesisir', 'Mahligai Pesisir', 'Ombak pesisir, hijau laut', 'sumatra', c('#d2ab62', '#1f6f78', '#f2f6f3', '#fdfffd', '#1f3436'), { scene: 'melayu', copyOf: 'melayu', pattern: { id: 'tenun', size: 44, opacity: 0.06 } }],
@@ -544,9 +546,9 @@ const LIST = [
   ['parreAllo', 'Matahari Toraja', 'Ukiran pa’barre allo', 'nusantara', c('#d9a53c', '#9b1c1c', '#f5eee2', '#fffaf2', '#1d1714'), { scene: 'toraja', copyOf: 'toraja', pattern: { id: 'toraja', size: 56, opacity: 0.08 } }],
   ['rambuTuka', 'Rambu Tuka’', 'Sukacita adat Toraja', 'nusantara', c('#e2b04a', '#2c2420', '#f3ece0', '#fffaf1', '#231c18'), { scene: 'toraja', copyOf: 'toraja', pattern: { id: 'toraja', size: 56, opacity: 0.07 } }],
   ['tongkonanAgung', 'Tongkonan Agung', 'Rumah tongkonan di malam hari', 'nusantara', c('#e3b14d', '#c9302c', '#17120f', '#221a15', '#f2e4cc'), { scene: 'toraja', copyOf: 'toraja', cover: { background: 'night' }, pattern: { id: 'toraja', size: 56, opacity: 0.1 } }],
-  ['puriMalam', 'Puri Malam', 'Puri Bali bercahaya obor', 'nusantara', c('#e6bd62', '#c26a3d', '#141018', '#1f1820', '#f1e5cf'), { cover: { background: 'night' } }],
-  ['baliAtelier', 'Atelier Bali', 'Kamboja, hijau tropis lembut', 'nusantara', c('#c5a46b', '#4d6b4a', '#f8f4ec', '#fffdf7', '#2e3326'), { cover: { frame: 'tropical' } }],
-  ['baliDewata', 'Pulau Dewata', 'Candi bentar & kain poleng', 'nusantara', c('#d9a441', '#a8322d', '#fbf3e3', '#fffaf1', '#33211a'), { pattern: { id: 'poleng', size: 28, opacity: 0.05 } }],
+  ['puriMalam', 'Puri Malam', 'Puri Bali bercahaya obor', 'nusantara', c('#e6bd62', '#c26a3d', '#141018', '#1f1820', '#f1e5cf'), { culture: 'bali', cover: { background: 'night' } }],
+  ['baliAtelier', 'Atelier Bali', 'Kamboja, hijau tropis lembut', 'nusantara', c('#c5a46b', '#4d6b4a', '#f8f4ec', '#fffdf7', '#2e3326'), { culture: 'bali', cover: { frame: 'tropical' } }],
+  ['baliDewata', 'Pulau Dewata', 'Candi bentar & kain poleng', 'nusantara', c('#d9a441', '#a8322d', '#fbf3e3', '#fffaf1', '#33211a'), { culture: 'bali', pattern: { id: 'poleng', size: 28, opacity: 0.05 } }],
 
   /* ── Pedang Pora ── */
   ['pedangHijau', 'Pedang Pora Hijau', 'Gapura pedang, hijau loreng', 'pedangPora', c('#c9a74c', '#3c4f2a', '#f3f2ea', '#ffffff', '#232a1b')],
@@ -581,6 +583,8 @@ function build([id, name, tagline, family, colors, o = {}]) {
     motion: { ...f.motion, ...o.motion },
     scene: o.scene ?? f.scene,
     premium: true,
+    family,
+    culture: o.culture,
     copy,
   };
 }

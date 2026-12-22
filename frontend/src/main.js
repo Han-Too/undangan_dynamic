@@ -7,5 +7,6 @@ import './styles/builder.css';
 import './styles/invitation.css';
 import './styles/invitation-fx.css';
 import './styles/cover-layouts.css';
+import './styles/cultural.css';
 
 createApp(App).use(router).mount('#app');

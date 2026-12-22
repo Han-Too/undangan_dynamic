@@ -64,6 +64,20 @@ export function useLuxuryMotion({ root, scroller, content, enabled, opened, spli
         });
       });
 
+      /*
+       * Transisi antar-section: section berikutnya "muncul dari kabut" saat tepi atasnya memasuki
+       * sepertiga bawah layar. Hanya opacity pada elemen <section> (bukan transform), sehingga tidak
+       * berbenturan dengan animasi muncul .inv-section__inner maupun hover kartu.
+       */
+      inner.querySelectorAll(':scope > .inv-section:not(:first-child)').forEach((sec) => {
+        gsap.fromTo(sec, { opacity: 0.35 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: sec, scroller: wrapper, start: 'top bottom', end: 'top 68%', scrub: 0.6 } });
+      });
+
+      /* Ornamen budaya penghubung: lambang berputar pelan mengikuti gulir (lewat var → properti `rotate`, terpisah dari transform masuk) */
+      inner.querySelectorAll('.inv-seam__glyph').forEach((g) => {
+        gsap.fromTo(g, { '--seam-spin': 0 }, { '--seam-spin': 180, ease: 'none', scrollTrigger: { trigger: g, scroller: wrapper, start: 'top bottom', end: 'bottom top', scrub: 1.2 } });
+      });
+
       /* Judul & eyebrow terkuak */
       inner.querySelectorAll('.inv-section .inv-title, .inv-section .inv-eyebrow').forEach((el) => {
         if (splitText()) {
