@@ -1,4 +1,6 @@
 <script setup>
+import { warnClipboard } from '@/composables/usePasswordGuard';
+import { noClipboard as vNoClipboard } from '@/directives/noClipboard';
 import { onMounted, reactive, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import { EllipsisVerticalIcon, PencilIcon, PlusIcon, Trash2Icon } from '@lucide/vue';
@@ -169,7 +171,7 @@ async function onDelete() {
             <Label for="u-email">Email</Label>
             <Input id="u-email" v-model.trim="form.email" type="email" required autocomplete="off" />
           </div>
-          <div class="grid gap-2">
+          <div v-no-clipboard="warnClipboard" class="grid gap-2">
             <Label for="u-password">Password</Label>
             <Input
               id="u-password"
@@ -180,6 +182,7 @@ async function onDelete() {
               autocomplete="new-password"
               :placeholder="editing?.id ? 'Tidak diganti' : 'Minimal 6 karakter'"
             />
+            <p class="text-muted-foreground text-xs">Ketik manual: copy &amp; paste password dinonaktifkan.</p>
           </div>
           <template v-if="editing?.id !== me?.id">
             <div class="grid gap-2">

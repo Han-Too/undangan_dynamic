@@ -3,6 +3,7 @@ import App from './App.vue';
 import { router } from './router';
 import 'vue-sonner/style.css';
 import './styles/shadcn.css';
+import './styles/scrollbar.css';
 import './styles/builder.css';
 import './styles/invitation.css';
 import './styles/invitation-fx.css';

@@ -147,3 +147,18 @@
   }
   .ui-admin { min-height: 100dvh; background: var(--color-background); }
 }
+
+/* Pop up (Dialog): header & footer dibedakan dari isi yang bisa digulir.
+   Header bergaris bawah, footer berlatar abu dengan garis atas, keduanya menempel ke tepi dialog. */
+[data-slot='dialog-content'] > [data-slot='dialog-header'] {
+  margin: -1.5rem -1.5rem 0;
+  padding: 1.25rem 3rem 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+[data-slot='dialog-content'] > [data-slot='dialog-footer'] {
+  margin: 0 -1.5rem -1.5rem;
+  padding: 0.875rem 1.5rem;
+  background: color-mix(in oklab, var(--muted) 75%, transparent);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius) var(--radius);
+}

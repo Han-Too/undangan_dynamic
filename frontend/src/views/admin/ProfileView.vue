@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { toast } from 'vue-sonner';
-import { CheckIcon, EyeIcon, EyeOffIcon, XIcon } from '@lucide/vue';
+import { CheckIcon, EyeIcon, EyeOffIcon, KeyboardIcon, XIcon } from '@lucide/vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import { fmtDate, initialsOf } from '@/components/admin/format';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -11,6 +11,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/composables/useAuth';
+import { warnClipboard } from '@/composables/usePasswordGuard';
+import { noClipboard as vNoClipboard } from '@/directives/noClipboard';
 import { api } from '@/services/api';
 
 const { user, isAdmin } = useAuth();
@@ -139,7 +141,11 @@ async function savePassword() {
             <CardTitle>Password</CardTitle>
             <CardDescription>Ganti password secara berkala, terutama untuk akun awal bawaan.</CardDescription>
           </CardHeader>
-          <CardContent class="grid gap-4">
+          <CardContent v-no-clipboard="warnClipboard" class="grid gap-4">
+            <p class="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="note">
+              <KeyboardIcon class="mt-px size-4 shrink-0" />
+              <span>Demi keamanan, password harus <b>diketik manual</b>. Copy &amp; paste dinonaktifkan di kolom password.</span>
+            </p>
             <div class="grid gap-2">
               <div class="flex items-center justify-between">
                 <Label for="p-current">Password sekarang</Label>

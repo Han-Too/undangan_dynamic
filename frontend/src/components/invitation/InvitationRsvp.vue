@@ -24,7 +24,8 @@ const schema = toTypedSchema(
       .max(80, 'Nama maksimal 80 karakter'),
     attendance: z.enum(['hadir', 'tidak'], { errorMap: () => ({ message: 'Pilih salah satu' }) }),
     guests: z.number().int().min(1, 'Minimal 1 orang').max(MAX_GUESTS, `Maksimal ${MAX_GUESTS} orang`),
-    message: z.string().trim().max(MAX_MESSAGE, `Ucapan maksimal ${MAX_MESSAGE} karakter`).optional().default(''),
+    // Panjang ucapan dibatasi langsung oleh maxlength di textarea (tidak bisa mengetik lebih), bukan lewat pesan error.
+    message: z.string().trim().optional().default(''),
   }),
 );
 
@@ -45,7 +46,7 @@ const lazy = (s) => ({ validateOnModelUpdate: s.errors.length > 0 || submitCount
 const [name, nameAttrs] = defineField('name', lazy);
 const [attendance] = defineField('attendance');
 const [guests] = defineField('guests');
-const [message, messageAttrs] = defineField('message', lazy);
+const [message] = defineField('message');
 
 watch(guest, () => resetForm({ values: initial() }));
 
@@ -60,6 +61,10 @@ function shake() {
 
 const stepGuests = (d) => (guests.value = Math.min(MAX_GUESTS, Math.max(1, (guests.value || 1) + d)));
 const messageLength = computed(() => (message.value || '').length);
+/** Tempel teks panjang: potong di batas, bukan ditolak. */
+function onMessageInput(e) {
+  if (e.target.value.length > MAX_MESSAGE) message.value = e.target.value.slice(0, MAX_MESSAGE);
+}
 const wishes = computed(() => entries.value.filter((e) => e.message).slice(0, 4));
 
 const onSubmit = handleSubmit(
@@ -126,15 +131,12 @@ const onSubmit = handleSubmit(
       </div>
     </Transition>
 
-    <div class="inv-field" :class="{ 'is-invalid': errors.message }">
+    <div class="inv-field">
       <label for="rsvp-msg" class="rsvp__label-row">
         <span>Ucapan &amp; doa</span>
-        <small class="rsvp__counter" :class="{ 'is-over': messageLength > MAX_MESSAGE }">{{ messageLength }}/{{ MAX_MESSAGE }}</small>
+        <small class="rsvp__counter" :class="{ 'is-full': messageLength >= MAX_MESSAGE }" aria-live="polite">{{ messageLength }}/{{ MAX_MESSAGE }}</small>
       </label>
-      <textarea id="rsvp-msg" v-model="message" v-bind="messageAttrs" class="inv-input" placeholder="Tulis ucapan untuk kami…" :aria-invalid="!!errors.message" />
-      <Transition name="rsvp-err">
-        <p v-if="errors.message" class="rsvp__err" role="alert">{{ errors.message }}</p>
-      </Transition>
+      <textarea id="rsvp-msg" v-model="message" class="inv-input" :maxlength="MAX_MESSAGE" placeholder="Tulis ucapan untuk kami…" @input="onMessageInput" />
     </div>
 
     <p v-if="error" class="rsvp__msg rsvp__msg--error" role="alert"><Icon name="x" :size="15" /> {{ error }}</p>
@@ -170,7 +172,7 @@ const onSubmit = handleSubmit(
 }
 .rsvp__label-row { display: flex !important; align-items: baseline; justify-content: space-between; gap: 8px; }
 .rsvp__counter { font-size: 0.7rem; color: var(--c-muted); font-variant-numeric: tabular-nums; }
-.rsvp__counter.is-over { color: var(--rsvp-danger); }
+.rsvp__counter.is-full { color: var(--c-primary); font-weight: 600; }
 
 .rsvp__control { position: relative; }
 .rsvp__alert { position: absolute; top: 50%; right: 12px; translate: 0 -50%; color: var(--rsvp-danger); }
@@ -237,8 +239,11 @@ const onSubmit = handleSubmit(
 @keyframes rsvp-spin { to { rotate: 1turn; } }
 
 .inv-root .inv-form .inv-btn { justify-self: center; margin-top: 4px; }
-.rsvp__wishes { width: 100%; display: grid; gap: 12px; margin-top: 10px; }
+.rsvp__wishes { width: 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 10px; }
 .rsvp__wish {
+  min-width: 0;
+  height: auto;
+  overflow: visible;
   margin: 0;
   padding: 12px 14px;
   text-align: left;
@@ -246,7 +251,8 @@ const onSubmit = handleSubmit(
   background: color-mix(in srgb, var(--c-surface) 70%, transparent);
   border-radius: 0 calc(var(--radius) * 0.5) calc(var(--radius) * 0.5) 0;
 }
-.rsvp__wish p { margin: 0 0 4px; font-size: 0.88rem; color: var(--c-text); overflow-wrap: anywhere; }
+.rsvp__wish p { margin: 0 0 4px; font-size: 0.88rem; line-height: 1.55; color: var(--c-text); white-space: pre-line; overflow-wrap: anywhere; word-break: break-word; }
+.rsvp__wish cite { display: block; overflow-wrap: anywhere; }
 .rsvp__wish cite { font-size: 0.74rem; font-style: normal; letter-spacing: 0.08em; color: var(--c-primary); }
 @media (prefers-reduced-motion: reduce) {
   .rsvp.is-shaking { animation: none; }

@@ -46,14 +46,19 @@ const openUrl = computed(() => buildOpenUrl(loc.value));
   color: var(--c-heading);
 }
 .loc__map {
+  /* Selalu selebar kolom isi & punya tinggi minimum: peta tidak boleh menyusut oleh layout section/tema. */
+  align-self: stretch;
+  flex: none;
   width: 100%;
+  min-width: min(100%, 260px);
   aspect-ratio: 4 / 3;
+  min-height: 230px;
   overflow: hidden;
   border-radius: var(--radius);
   border: 1px solid color-mix(in srgb, var(--c-primary) 45%, transparent);
   background: var(--c-surface);
 }
-.loc__map iframe { width: 100%; height: 100%; border: 0; display: block; }
+.loc__map iframe { width: 100%; height: 100%; min-height: 230px; border: 0; display: block; }
 .loc__map.is-passive iframe { pointer-events: none; }
 .loc__empty {
   height: 100%;

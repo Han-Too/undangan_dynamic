@@ -15,6 +15,8 @@ import {
   SparklesIcon,
 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
+import PillTabs from '@/components/PillTabs.vue';
+import WhatsAppFab from '@/components/WhatsAppFab.vue';
 import { useAuth } from '@/composables/useAuth';
 import { useInvitation } from '@/composables/useInvitation';
 import { useMusic } from '@/composables/useMusic';
@@ -58,7 +60,7 @@ const cultures = computed(() =>
   }),
 );
 const cultureGroup = ref('nusantara');
-const cultureTabs = computed(() => introGroups.map((g) => ({ ...g, count: cultures.value.filter((c) => c.group === g.id).length })));
+const cultureTabs = computed(() => introGroups.map((g) => ({ id: g.id, label: g.name, count: cultures.value.filter((c) => c.group === g.id).length })));
 const shownCultures = computed(() => cultures.value.filter((c) => c.group === cultureGroup.value));
 
 const stats = computed(() => [
@@ -100,8 +102,15 @@ function loadDemo() {
 }
 
 /** Ganti pembuka & tema demo. play = langsung putar adegan pembukanya (dari kartu budaya). */
+const switching = ref(false);
+let switchTimer;
 function pickIntro(c, play = false) {
   activeIntro.value = c.id;
+  // efek pergantian singkat pada layar HP demo
+  switching.value = false;
+  requestAnimationFrame(() => (switching.value = true));
+  clearTimeout(switchTimer);
+  switchTimer = setTimeout(() => (switching.value = false), 600);
   pause();
   setTheme(c.themeId);
   state.animation.culture = c.id;
@@ -117,7 +126,11 @@ function pickIntro(c, play = false) {
 
 /** Pilihan cepat di bawah HP demo: satu wakil dari tiap gaya. */
 const DEMO_PICKS = ['jawa', 'sunda', 'tionghoa', 'bali', 'minang', 'islamiMihrab', 'jepang', 'noirFilm', 'garden'];
-const demoChips = computed(() => DEMO_PICKS.map((id) => cultures.value.find((c) => c.id === id)).filter(Boolean));
+const demoChips = computed(() =>
+  DEMO_PICKS.map((id) => cultures.value.find((c) => c.id === id))
+    .filter(Boolean)
+    .map((c) => ({ id: c.id, label: c.name, intro: c })),
+);
 
 const loggedIn = computed(() => !!user.value);
 const year = new Date().getFullYear();
@@ -188,26 +201,21 @@ onBeforeUnmount(pause);
           </div>
 
           <div id="demo" ref="demoSection" class="flex scroll-mt-24 flex-col items-center gap-4">
-            <div class="demo-phone">
+            <div class="demo-phone" :class="{ 'is-switching': switching }">
               <PhoneFrame v-if="ready">
                 <InvitationPreview ref="demo" v-model:opened="opened" />
               </PhoneFrame>
             </div>
             <p class="text-muted-foreground text-center text-xs">Demo langsung. Tekan <b class="text-foreground">Buka Undangan</b>, lalu gulir di layar HP.</p>
-            <div class="flex max-w-md flex-wrap justify-center gap-1.5" role="radiogroup" aria-label="Pilih tema demo">
-              <button
-                v-for="c in demoChips"
-                :key="c.id"
-                type="button"
-                role="radio"
-                :aria-checked="activeIntro === c.id"
-                class="rounded-full border px-3 py-1 text-xs font-medium transition-colors"
-                :class="activeIntro === c.id ? 'bg-primary text-primary-foreground border-primary' : 'bg-background text-muted-foreground hover:text-foreground hover:border-foreground/40'"
-                @click="pickIntro(c)"
-              >
-                {{ c.name }}
-              </button>
-            </div>
+            <PillTabs
+              class="max-w-md"
+              kind="radio"
+              size="sm"
+              label="Pilih tema demo"
+              :model-value="activeIntro"
+              :items="demoChips"
+              @pick="(item) => pickIntro(item.intro)"
+            />
           </div>
         </div>
       </section>
@@ -251,28 +259,16 @@ onBeforeUnmount(pause);
               Pilih salah satu untuk memutarnya di demo.
             </p>
           </div>
-          <div class="mb-6 flex flex-wrap justify-center gap-1.5" role="tablist" aria-label="Kelompok pembuka">
+          <PillTabs v-model="cultureGroup" class="mb-6" label="Kelompok pembuka" :items="cultureTabs" />
+          <Transition name="cards" mode="out-in">
+          <div :key="cultureGroup" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             <button
-              v-for="g in cultureTabs"
-              :key="g.id"
-              type="button"
-              role="tab"
-              :aria-selected="cultureGroup === g.id"
-              class="rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors"
-              :class="cultureGroup === g.id ? 'bg-primary text-primary-foreground border-primary' : 'bg-background text-muted-foreground hover:text-foreground hover:border-foreground/40'"
-              @click="cultureGroup = g.id"
-            >
-              {{ g.name }} <span class="opacity-60">{{ g.count }}</span>
-            </button>
-          </div>
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            <button
-              v-for="c in shownCultures"
+              v-for="(c, i) in shownCultures"
               :key="c.id"
               type="button"
               class="culture group text-left"
               :class="{ 'is-on': activeIntro === c.id }"
-              :style="c.style"
+              :style="{ ...c.style, '--i': i }"
               @click="pickIntro(c, true)"
             >
               <span class="culture__art" aria-hidden="true">
@@ -286,6 +282,7 @@ onBeforeUnmount(pause);
               </span>
             </button>
           </div>
+          </Transition>
         </div>
       </section>
 
@@ -334,6 +331,8 @@ onBeforeUnmount(pause);
         <span>© {{ year }} Undangan Studio. Undangan digital sinematik &amp; berbudaya.</span>
       </div>
     </footer>
+
+    <WhatsAppFab />
   </div>
 </template>
 
@@ -360,6 +359,20 @@ onBeforeUnmount(pause);
 .hero__title em { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 500; }
 
 .demo-phone { width: 100%; height: min(640px, 82svh); }
+.demo-phone.is-switching { animation: demo-swap 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes demo-swap {
+  0% { opacity: 0.35; transform: scale(0.97); filter: blur(3px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+/* Pergantian kelompok pembuka: kartu lama memudar, kartu baru muncul bergiliran */
+.cards-leave-active { transition: opacity 0.18s ease, transform 0.18s ease; }
+.cards-leave-to { opacity: 0; transform: translateY(6px); }
+.culture { animation: card-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i) * 45ms); }
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
 
 .feature { transition: transform 0.25s ease, box-shadow 0.25s ease; }
 .feature:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.45); }
@@ -436,5 +449,6 @@ onBeforeUnmount(pause);
 @media (prefers-reduced-motion: reduce) {
   .landing, :global(html:has(.landing)) { scroll-behavior: auto; }
   .feature, .culture, .culture__art svg { transition: none; }
+  .demo-phone.is-switching, .culture { animation: none; }
 }
 </style>

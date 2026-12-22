@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, reactive } from 'vue';
 import { useInvitation } from '../../composables/useInvitation';
 import { downloadIcs, eventToCalendar, googleCalendarUrl } from '../../utils/calendar';
 import { formatDateLong, formatWeekday } from '../../utils/format';
@@ -15,13 +15,15 @@ const calendarEvents = computed(() => {
   return state.content.events.map((ev) => eventToCalendar(state, ev, link));
 });
 
-const openMenu = ref(null); // id acara yang menu kalendernya terbuka
-const toggle = (id) => (openMenu.value = openMenu.value === id ? null : id);
+/** Menu kalender per acara: tiap kartu buka-tutup sendiri, kartu lain tidak ikut tertutup. */
+const openMenus = reactive({});
+const toggle = (id) => (openMenus[id] = !openMenus[id]);
+const close = (id) => (openMenus[id] = false);
 const fileName = (ev) => `${ev.title.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'acara'}.ics`;
 
-function saveIcs(cal) {
+function saveIcs(cal, id) {
   downloadIcs([cal], fileName(cal));
-  openMenu.value = null;
+  close(id);
 }
 </script>
 
@@ -40,19 +42,29 @@ function saveIcs(cal) {
     <p v-if="ev.place" class="event__row"><Icon name="pin" :size="15" /><span>{{ ev.place }}</span></p>
 
     <div v-if="calendarEvents[i]" class="event__cal">
-      <button type="button" class="inv-btn inv-btn--ghost event__cal-btn" :aria-expanded="openMenu === ev.id" @click="toggle(ev.id)">
+      <button
+        type="button"
+        class="inv-btn inv-btn--ghost event__cal-btn"
+        :aria-expanded="!!openMenus[ev.id]"
+        :aria-controls="`cal-${ev.id}`"
+        @click="toggle(ev.id)"
+      >
         <Icon name="calendar" :size="14" /> Add to calendar
+        <Icon class="event__chev" name="chevron" :size="13" />
       </button>
-      <Transition name="event-cal">
-        <div v-if="openMenu === ev.id" class="event__cal-menu">
-          <a class="event__cal-opt" :href="googleCalendarUrl(calendarEvents[i])" target="_blank" rel="noopener" @click="openMenu = null">
-            <span class="event__cal-dot" style="--dot: #4285f4" /> Google Calendar
-          </a>
-          <button type="button" class="event__cal-opt" @click="saveIcs(calendarEvents[i])">
-            <span class="event__cal-dot" style="--dot: var(--c-primary)" /> Apple / Outlook (.ics)
-          </button>
+      <!-- Selalu dirender; tinggi dianimasikan lewat grid-template-rows 0fr → 1fr agar kartu tidak melompat -->
+      <div :id="`cal-${ev.id}`" class="event__cal-wrap" :class="{ 'is-open': openMenus[ev.id] }" :inert="!openMenus[ev.id] || null">
+        <div class="event__cal-inner">
+          <div class="event__cal-menu">
+            <a class="event__cal-opt" :href="googleCalendarUrl(calendarEvents[i])" target="_blank" rel="noopener" @click="close(ev.id)">
+              <span class="event__cal-dot" style="--dot: #4285f4" /> Google Calendar
+            </a>
+            <button type="button" class="event__cal-opt" @click="saveIcs(calendarEvents[i], ev.id)">
+              <span class="event__cal-dot" style="--dot: var(--c-primary)" /> Apple / Outlook (.ics)
+            </button>
+          </div>
         </div>
-      </Transition>
+      </div>
     </div>
   </article>
 </template>
@@ -79,7 +91,20 @@ function saveIcs(cal) {
 }
 .event__row .icon { margin-top: 5px; color: var(--c-primary); }
 
-.event__cal { display: grid; justify-items: center; gap: 8px; margin-top: 8px; }
+.event__cal { display: grid; justify-items: center; margin-top: 8px; }
+.event__chev { transition: rotate 0.3s ease; }
+.event__cal-btn[aria-expanded='true'] .event__chev { rotate: 180deg; }
+.event__cal-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  opacity: 0;
+  transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s ease;
+}
+.event__cal-wrap.is-open { grid-template-rows: 1fr; opacity: 1; }
+.event__cal-inner { display: grid; justify-items: center; min-height: 0; overflow: hidden; }
+.event__cal-menu { margin-top: 8px; translate: 0 -6px; transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.event__cal-wrap.is-open .event__cal-menu { translate: none; }
 .inv-root .event__cal-btn { padding: 10px 18px; font-size: 0.72rem; }
 .event__cal-menu {
   width: 100%;
@@ -108,6 +133,7 @@ function saveIcs(cal) {
 .event__cal-opt + .event__cal-opt { border-top: 1px solid color-mix(in srgb, var(--c-primary) 20%, transparent); }
 .event__cal-opt:hover { background: color-mix(in srgb, var(--c-primary) 10%, transparent); }
 .event__cal-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--dot); }
-.event-cal-enter-active, .event-cal-leave-active { transition: opacity 0.2s ease, transform 0.2s ease; }
-.event-cal-enter-from, .event-cal-leave-to { opacity: 0; transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) {
+  .event__cal-wrap, .event__cal-menu, .event__chev { transition: none; }
+}
 </style>
