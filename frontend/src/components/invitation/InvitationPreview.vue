@@ -118,7 +118,15 @@ function showCover() {
   luxury.scrollTo(0, { immediate: true });
 }
 
-defineExpose({ scrollToSection, showCover });
+/** Putar ulang adegan pembuka budaya tanpa kembali ke cover (dipakai builder & landing saat memilih pembuka). */
+function playIntro() {
+  if (!motion.value.culture) return;
+  opened.value = true;
+  luxury.scrollTo(0, { immediate: true });
+  startIntro();
+}
+
+defineExpose({ scrollToSection, showCover, playIntro });
 
 /* ── Micro-interaction: riak cahaya dari titik sentuh pada tombol undangan ── */
 function onPress(e) {

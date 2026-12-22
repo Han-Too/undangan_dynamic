@@ -41,6 +41,8 @@ export function createDefaultInvitation() {
      * trail: jejak kilau sentuhan · tilt: kedalaman 3D cover · shimmer: kilau emas tombol & judul · rays: sinar cahaya di cover
      * culture: pembuka budaya (data/culturalIntros.js), '' = ikuti tema, 'none' = tanpa
      * intro: adegan pembuka sinematik setelah "Buka Undangan" · seams: ornamen budaya penghubung antar-section
+     * introGreeting / introSub: teks salam & teks bawah pembuka ('' = bawaan budaya)
+     * introSpeed: fast | normal | slow · introTone: culture (palet budaya) | theme (warna tema undangan)
      */
     animation: {
       enabled: true,
@@ -62,6 +64,10 @@ export function createDefaultInvitation() {
       culture: '',
       intro: true,
       seams: true,
+      introGreeting: '',
+      introSub: '',
+      introSpeed: 'normal',
+      introTone: 'culture',
     },
     /** Tampilan galeri: jumlah foto, 'grid' | 'carousel', geser otomatis. */
     gallery: { count: 4, mode: 'grid', autoplay: true },
@@ -70,8 +76,11 @@ export function createDefaultInvitation() {
     sectionOrder: [],
     content: deepMerge(baseContent(), clone(themes[DEFAULT_THEME].copy)),
     photos: { cover: createPhoto(), profile: createPhoto(), gallery: Array.from({ length: MAX_GALLERY }, createPhoto) },
-    /** custom: pakai file unggahan (`name`) · track: id lagu pilihan (data/musicTracks.js), kosong = ikuti tema */
-    music: { enabled: true, custom: false, name: '', track: '', volume: 0.6 },
+    /**
+     * custom: pakai file unggahan (`name`) · link: pakai lagu dari tautan langsung (`url`, judul `title`)
+     * · track: id lagu pilihan (data/musicTracks.js), kosong = ikuti tema
+     */
+    music: { enabled: true, custom: false, name: '', link: false, url: '', title: '', track: '', volume: 0.6 },
     location: {
       name: 'Gedung Graha Anggun',
       address: 'Jl. Melati Raya No. 12, Jakarta Selatan',

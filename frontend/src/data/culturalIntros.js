@@ -4,11 +4,17 @@
  *
  *  Setiap budaya punya:
  *    greeting   salam pembuka yang tampil di atas nama
- *    leaf       cara dua daun pembuka tersibak: slide | swing (pintu 3D) | drift (awan) | sway (pepohonan)
+ *    group      kelompok di pemilih: nusantara | asia | islami | modern | romantic
+ *    mech       mekanisme pembuka (lihat `introMechs`): slide | swing | drift | sway | splitV | diagonal | quad |
+ *               lift | iris | scroll | envelope | blinds | mosaic | fan | tunnel | countdown
+ *    layout     tata letak panggung (lihat `introLayouts`): center | frame | banners | title | seal | monogram
+ *    frame      bentuk bingkai untuk layout 'frame': arch | rect | circle | octagon
+ *    theme      tema contoh untuk demo (landing page)
  *    pattern    id pola latar daun (data/patterns.js)
  *    palette    warna daun: { leaf, deep, accent, ink }; 'primary' / 'secondary' = warna tema
  *    emblem()   SVG lambang di tengah (viewBox 0 0 200 200), digambar dengan garis (class ci-draw)
- *    art()      SVG ornamen daun kiri (viewBox 0 0 200 600); daun kanan adalah cerminannya
+ *    art()      SVG ornamen panel kiri (viewBox 0 0 200 600); panel kanan adalah cerminannya.
+ *               Tidak dipakai mekanisme berbahan kain/potongan (blinds, mosaic, fan, tunnel, countdown).
  *    glyph      ikon kecil pembatas section (viewBox 0 0 24 24, currentColor)
  *    particles  bentuk partikel yang melayang (components/invitation/fx/shapes.js)
  *
@@ -16,6 +22,8 @@
  *  Dekorasi bersifat interpretasi visual; detail adat dapat berbeda menurut daerah.
  * ─────────────────────────────────────────────────────────────────────────────
  */
+
+import { moreIntros } from './culturalIntrosMore';
 
 /* Garis emas bertepi (dipakai banyak daun): pita lurus di tepi dalam daun. */
 const innerTrim = (gap = 10) => `
@@ -38,7 +46,10 @@ const jawa = {
   desc: 'Gunungan wayang menyibak, gamelan & prada',
   greeting: 'Sugeng Rawuh',
   sub: 'Pawiwahan Ageng',
-  leaf: 'slide',
+  group: 'nusantara',
+  mech: 'slide',
+  layout: 'center',
+  theme: 'jawa',
   pattern: 'kawung',
   palette: { leaf: '#2b1a10', deep: '#160d07', accent: 'primary', ink: '#f3e7cf' },
   particles: ['jasmine', 'sparkle'],
@@ -74,7 +85,10 @@ const sunda = {
   desc: 'Awan mega mendung tersibak, siger emas',
   greeting: 'Wilujeng Sumping',
   sub: 'Nikah Adat Sunda',
-  leaf: 'drift',
+  group: 'nusantara',
+  mech: 'drift',
+  layout: 'center',
+  theme: 'sunda',
   pattern: 'megamendung',
   palette: { leaf: '#1f4a43', deep: '#163a35', accent: 'primary', ink: '#cfe6de' },
   particles: ['flower', 'petal'],
@@ -105,7 +119,10 @@ const tionghoa = {
   desc: 'Pintu kisi merah terbuka, lampion & 囍',
   greeting: '喜结良缘',
   sub: 'Double Happiness · Shuāng Xǐ',
-  leaf: 'swing',
+  group: 'asia',
+  mech: 'swing',
+  layout: 'center',
+  theme: 'tionghoa',
   pattern: 'lattice',
   palette: { leaf: '#9e1620', deep: '#6d0c13', accent: '#e2b65a', ink: '#ffe9c2' },
   particles: ['peony', 'plum', 'sparkle'],
@@ -134,7 +151,10 @@ const bali = {
   desc: 'Candi bentar terbelah, bunga jepun',
   greeting: 'Om Swastyastu',
   sub: 'Upacara Pawiwahan',
-  leaf: 'slide',
+  group: 'nusantara',
+  mech: 'slide',
+  layout: 'frame', frame: 'arch',
+  theme: 'bali',
   pattern: 'patra',
   palette: { leaf: '#f3dfc2', deep: '#8f3a26', accent: 'primary', ink: '#fff1dc' },
   particles: ['frangipani', 'petal'],
@@ -158,7 +178,10 @@ const minang = {
   desc: 'Atap gonjong, tirai songket emas',
   greeting: 'Baralek Gadang',
   sub: 'Adat Basandi Syarak',
-  leaf: 'slide',
+  group: 'nusantara',
+  mech: 'slide',
+  layout: 'banners',
+  theme: 'minang',
   pattern: 'songket',
   palette: { leaf: '#5a1114', deep: '#33090b', accent: 'primary', ink: '#f6e6c8' },
   particles: ['goldLeaf', 'jasmine'],
@@ -184,7 +207,10 @@ const batak = {
   desc: 'Ukiran gorga & ulos, merah-hitam-putih',
   greeting: 'Horas!',
   sub: 'Pesta Unjuk · Dalihan Na Tolu',
-  leaf: 'slide',
+  group: 'nusantara',
+  mech: 'slide',
+  layout: 'title',
+  theme: 'batak',
   pattern: 'gorga',
   palette: { leaf: '#141111', deep: '#b3261e', accent: '#efe6d6', ink: '#f2ece4' },
   particles: ['diamond', 'dot'],
@@ -212,7 +238,10 @@ const bugis = {
   desc: 'Walasuji anyaman, sarung sabbe sutra',
   greeting: 'Mappabotting',
   sub: 'Sipakatau · Sipakainge · Sipakalebbi',
-  leaf: 'slide',
+  group: 'nusantara',
+  mech: 'slide',
+  layout: 'seal',
+  theme: 'bugis',
   pattern: 'sabbe',
   palette: { leaf: '#7a2350', deep: '#561437', accent: 'primary', ink: '#fbe7f0' },
   particles: ['sparkle', 'petal'],
@@ -236,7 +265,10 @@ const elegance = {
   desc: 'Tirai hitam-emas, monogram, sinematik',
   greeting: 'The Wedding Of',
   sub: '',
-  leaf: 'slide',
+  group: 'modern',
+  mech: 'slide',
+  layout: 'monogram',
+  theme: 'modernElegance',
   pattern: 'damask',
   palette: { leaf: '#141312', deep: '#0b0a09', accent: 'primary', ink: '#efe6d6' },
   particles: ['sparkle', 'dot'],
@@ -262,7 +294,10 @@ const garden = {
   desc: 'Rimbun dedaunan tersibak, kunang-kunang',
   greeting: 'Welcome to Our Garden',
   sub: '',
-  leaf: 'sway',
+  group: 'romantic',
+  mech: 'sway',
+  layout: 'center',
+  theme: 'enchantedGarden',
   pattern: 'leaves',
   palette: { leaf: '#2f4a34', deep: '#1f3523', accent: '#e8d9a8', ink: '#f4f3e6' },
   particles: ['firefly', 'petal', 'butterfly'],
@@ -295,13 +330,44 @@ const garden = {
   },
 };
 
-export const culturalIntros = [jawa, sunda, tionghoa, bali, minang, batak, bugis, elegance, garden];
+const baseIntros = [jawa, sunda, tionghoa, bali, minang, batak, bugis, elegance, garden];
+
+/** Urutan tampil: dikelompokkan per `group`, mengikuti urutan `introGroups`. */
+export const introGroups = [
+  { id: 'nusantara', name: 'Adat Nusantara' },
+  { id: 'asia', name: 'Tionghoa & Asia' },
+  { id: 'islami', name: 'Islami' },
+  { id: 'modern', name: 'Modern & Elegan' },
+  { id: 'romantic', name: 'Garden & Romantis' },
+];
+const all = [...baseIntros, ...moreIntros];
+export const culturalIntros = introGroups.flatMap((g) => all.filter((c) => c.group === g.id));
+
+/** Nama mekanisme & tata letak (ditampilkan di pemilih builder). */
+export const introMechs = {
+  slide: 'Daun tersibak', swing: 'Pintu 3D', drift: 'Awan berarak', sway: 'Rimbun tersibak',
+  splitV: 'Belah atas-bawah', diagonal: 'Belah diagonal', quad: 'Empat penjuru', lift: 'Tirai naik',
+  iris: 'Lingkaran terbuka', scroll: 'Gulungan', envelope: 'Amplop', blinds: 'Kerai berputar',
+  mosaic: 'Mozaik', fan: 'Kipas', tunnel: 'Lorong cincin', countdown: 'Pita film',
+};
+export const introLayouts = {
+  center: 'Lambang tengah', frame: 'Bingkai', banners: 'Spanduk tegak', title: 'Judul film', seal: 'Stempel', monogram: 'Monogram',
+};
+/** Kecepatan adegan (ms). */
+export const introSpeeds = [
+  { id: 'fast', name: 'Cepat', ms: 3400 },
+  { id: 'normal', name: 'Normal', ms: 4600 },
+  { id: 'slow', name: 'Lambat', ms: 6200 },
+];
 export const getCulturalIntro = (id) => culturalIntros.find((c) => c.id === id) ?? null;
 
 /** Tema adat bawaan → budaya. Tema katalog bisa menentukan sendiri lewat `culture`. */
-const BY_THEME = { jawa: 'jawa', sunda: 'sunda', tionghoa: 'tionghoa', bali: 'bali', minang: 'minang', batak: 'batak', bugis: 'bugis', garden: 'garden' };
+const BY_THEME = {
+  jawa: 'jawa', sunda: 'sunda', tionghoa: 'tionghoa', bali: 'bali', minang: 'minang', batak: 'batak', bugis: 'bugis', garden: 'garden', betawi: 'betawi',
+  islamiSyari: 'islamiArabesque',
+};
 /** Keluarga tema katalog (themesCatalog.js) → budaya. */
-const BY_FAMILY = { chinese: 'tionghoa', jawa: 'jawa', garden: 'garden', elegant: 'elegance' };
+const BY_FAMILY = { chinese: 'tionghoa', jawa: 'jawa', garden: 'garden', elegant: 'elegance', asian: 'jepang', islami: 'islamiMihrab', modern: 'minimalLine' };
 
 /**
  * Budaya bawaan sebuah tema: `theme.culture` → id tema adat → keluarga katalog →
@@ -310,6 +376,9 @@ const BY_FAMILY = { chinese: 'tionghoa', jawa: 'jawa', garden: 'garden', elegant
 export function themeCulture(theme) {
   if (theme.culture) return theme.culture;
   if (BY_THEME[theme.id]) return BY_THEME[theme.id];
+  // Tema contoh sebuah pembuka (field `theme`) otomatis memakai pembuka tersebut.
+  const byDemo = culturalIntros.find((c) => c.theme === theme.id);
+  if (byDemo) return byDemo.id;
   if (theme.family && BY_FAMILY[theme.family]) return BY_FAMILY[theme.family];
   if (theme.kind === 'greeting') return 'none';
   return theme.category === 'pernikahan' ? 'elegance' : 'none';

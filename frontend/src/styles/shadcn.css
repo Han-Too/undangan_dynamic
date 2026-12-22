@@ -15,6 +15,7 @@
 @source '../views/admin';
 @source '../components/admin';
 @source '../views/LoginView.vue';
+@source '../views/LandingView.vue';
 
 @custom-variant dark (&:is(.dark *));
 

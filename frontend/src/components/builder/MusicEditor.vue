@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
 import { MAX_AUDIO_MB, useInvitation } from '../../composables/useInvitation';
-import { useMusic } from '../../composables/useMusic';
+import { directAudioUrl, useMusic } from '../../composables/useMusic';
 import { getThemeTrackId } from '../../data/themeMusic';
 import { musicTracks, trackGroups } from '../../data/musicTracks';
 import { useToast } from '../../composables/useToast';
@@ -11,7 +11,7 @@ import PanelHeader from './ui/PanelHeader.vue';
 import ToggleSwitch from './ui/ToggleSwitch.vue';
 
 const { state, theme, audioUrl, setAudio, removeAudio } = useInvitation();
-const { playing, trackId, play, toggle } = useMusic();
+const { playing, failed, trackId, play, toggle } = useMusic();
 const { push } = useToast();
 const input = ref(null);
 const query = ref('');
@@ -23,9 +23,11 @@ const volume = computed({
 });
 
 const usingUpload = computed(() => state.music.custom && !!audioUrl.value);
+const usingLink = computed(() => !usingUpload.value && state.music.link && !!directAudioUrl(state.music.url));
 const themeTrack = computed(() => musicTracks[getThemeTrackId(theme.value)]);
 const current = computed(() => {
   if (usingUpload.value) return { name: state.music.name || 'Musik kustom', desc: 'File yang Anda unggah' };
+  if (usingLink.value) return { name: state.music.title || 'Lagu dari link', desc: 'Diputar dari link lagu' };
   const { name, desc } = musicTracks[trackId.value];
   return { name, desc: state.music.track ? desc : `Bawaan tema · ${desc}` };
 });
@@ -42,12 +44,13 @@ const results = computed(() => {
     .filter((g) => g.items.length);
 });
 
-const isPicked = (id) => !usingUpload.value && state.music.track === id;
+const isPicked = (id) => !usingUpload.value && !usingLink.value && state.music.track === id;
 
 /** Pilih lagu dan langsung putar. Klik lagi pada lagu yang sama = jeda / lanjut. File unggahan tidak dihapus. */
 async function pick(id) {
   if (isPicked(id)) return toggle();
   state.music.custom = false;
+  state.music.link = false;
   state.music.track = id;
   await nextTick(); // tunggu player mengganti sumber lagu
   play();
@@ -56,8 +59,33 @@ async function pick(id) {
 async function pickUpload() {
   if (usingUpload.value) return toggle();
   state.music.custom = true;
+  state.music.link = false;
   await nextTick();
   play();
+}
+
+/* ── Lagu dari link (lagu berlirik / versi asli) ── */
+const linkDraft = ref(state.music.url);
+const titleDraft = ref(state.music.title);
+const linkValid = computed(() => !!directAudioUrl(linkDraft.value));
+const linkError = computed(() => usingLink.value && failed.value);
+async function useLink() {
+  if (!linkValid.value) return push('Link harus diawali https:// dan mengarah ke file lagu.', 'error');
+  state.music.url = linkDraft.value.trim();
+  state.music.title = titleDraft.value.trim();
+  state.music.custom = false;
+  state.music.link = true;
+  await nextTick();
+  if (!(await play())) push('Lagu belum bisa diputar. Periksa apakah link mengarah langsung ke file MP3.', 'error');
+}
+async function pickLink() {
+  if (usingLink.value) return toggle();
+  return useLink();
+}
+function removeLink() {
+  Object.assign(state.music, { link: false, url: '', title: '' });
+  linkDraft.value = '';
+  titleDraft.value = '';
 }
 
 function onFile(e) {
@@ -132,6 +160,29 @@ function onFile(e) {
           </template>
           <p v-if="!results.length" class="songs__empty">Tidak ada lagu yang cocok. Coba kata lain atau ganti kategori.</p>
         </div>
+      </section>
+
+      <section class="library" aria-labelledby="music-link">
+        <div>
+          <h3 id="music-link" class="field__label">Lagu dari link (bisa lagu berlirik)</h3>
+          <p class="field__hint">Lagu bawaan di atas berupa instrumen. Untuk lagu asli yang ada vokal &amp; liriknya, tempel link file lagunya di sini.</p>
+        </div>
+        <button v-if="state.music.link && state.music.url" type="button" class="song song--own" :class="{ 'is-on': usingLink }" :aria-pressed="usingLink" @click="pickLink">
+          <Icon :name="usingLink && playing ? 'pause' : 'play'" :size="14" />
+          <span class="song__text"><strong>{{ state.music.title || 'Lagu dari link' }}</strong><small>{{ state.music.url }}</small></span>
+          <Icon v-if="usingLink" name="check" :size="16" />
+        </button>
+        <input v-model="linkDraft" type="url" class="input" inputmode="url" placeholder="https://…/lagu.mp3 atau link Google Drive / Dropbox" aria-label="Link lagu" @keydown.enter="useLink" />
+        <input v-model="titleDraft" type="text" class="input" maxlength="80" placeholder="Judul lagu (mis. Kahitna – Menikahimu)" aria-label="Judul lagu" />
+        <div class="actions">
+          <button type="button" class="btn" :disabled="!linkValid" @click="useLink"><Icon name="play" :size="13" /> Pakai &amp; putar</button>
+          <button v-if="state.music.url" type="button" class="btn btn--danger" @click="removeLink"><Icon name="trash" :size="15" /> Hapus link</button>
+        </div>
+        <p v-if="linkError" class="note note--error" role="alert">Lagu dari link ini gagal dimuat. Pastikan link mengarah langsung ke file audio dan bisa dibuka siapa saja.</p>
+        <p class="note">
+          Link harus file audio langsung (MP3/M4A/OGG). Google Drive: atur berbagi ke “Siapa saja yang memiliki link”. Dropbox juga bisa.
+          Link YouTube atau Spotify tidak bisa dipakai karena bukan file lagu. Pastikan Anda berhak memakai lagu tersebut.
+        </p>
       </section>
 
       <section class="library" aria-labelledby="music-upload">
@@ -220,6 +271,7 @@ function onFile(e) {
 .song__text strong { overflow: hidden; font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .song__text small { color: var(--ui-muted); font-size: 12px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.note--error { color: var(--ui-danger, #b42318); }
 .bars { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
 .bars i { width: 3px; background: var(--ui-accent); border-radius: 2px; animation: bar 0.9s ease-in-out infinite; }
 .bars i:nth-child(2) { animation-delay: -0.3s; }

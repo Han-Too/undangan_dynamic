@@ -3,13 +3,14 @@ import { useAuth } from './composables/useAuth';
 import { setUnauthorizedHandler } from './services/api';
 
 /**
+ * /                            landing page promosi (tombol Login / Dashboard)
  * /login, /admin/...           dashboard (wajib login)
  * /:slug                       undangan umum
  * /:slug/:guest                undangan pribadi per tamu ("Kepada Yth. Adit & Istri")
  * Rute statis (/admin, /login) selalu menang atas /:slug, karena itu slug tersebut dicadangkan di backend.
  */
 const routes = [
-  { path: '/', redirect: '/admin' },
+  { path: '/', name: 'landing', component: () => import('./views/LandingView.vue') },
   { path: '/login', name: 'login', component: () => import('./views/LoginView.vue'), meta: { guest: true, title: 'Login' } },
   {
     path: '/admin',

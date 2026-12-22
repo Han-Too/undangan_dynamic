@@ -196,6 +196,7 @@ function setAudio(file) {
   }
   setAudioBlob(file);
   state.music.custom = true;
+  state.music.link = false;
   state.music.name = file.name;
   audioChanged.value = true;
 }

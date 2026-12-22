@@ -7,6 +7,7 @@ const ui = reactive({
   focus: null, // sub-bagian yang dibuka di dalam panel (mis. 'cover' di panel General)
   sheetOpen: false, // bottom sheet editor di mobile
   coverTick: 0, // dinaikkan untuk meminta preview menampilkan cover lagi (mis. mencoba animasi pembuka)
+  introTick: 0, // dinaikkan untuk meminta preview memutar adegan pembuka budaya
 });
 
 export function useBuilderUi() {
@@ -20,6 +21,10 @@ export function useBuilderUi() {
     /** Tampilkan cover di preview agar animasi pembuka bisa dicoba lagi. */
     replayCover() {
       ui.coverTick++;
+    },
+    /** Putar adegan pembuka budaya di preview. */
+    playIntro() {
+      ui.introTick++;
     },
     setMode(mode) {
       ui.mode = mode;

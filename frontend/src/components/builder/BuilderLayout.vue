@@ -100,6 +100,7 @@ function showCover() {
   preview.value?.showCover();
 }
 watch(() => ui.coverTick, showCover);
+watch(() => ui.introTick, () => preview.value?.playIntro());
 
 function togglePreviewMode(mode) {
   setMode(mode);
